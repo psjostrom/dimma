@@ -1,0 +1,17 @@
+# the battery (plat_battery): a red mark beside the build while it is at one bar or none, nothing otherwise
+wait 300
+expect battery 3
+shot full.png
+battery 1
+wait 100
+shot one.png
+battery 4
+wait 100
+shot usb.png
+battery -1
+wait 100
+shot unread.png
+battery 2
+tap GLO
+wait 300
+shot setup.png

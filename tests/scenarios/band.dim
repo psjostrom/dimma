@@ -1,0 +1,44 @@
+# the band: the BAND page's knobs swap the instrument of a layer; a mood brings its own band; SAVE held puts the
+# mood's band back
+wait 300
+tap ARP
+wait 100
+expect view 2
+expect par8 0
+expect par9 0
+turn K1 1 100
+turn K2 2 100
+turn K3 1 100
+turn K4 2 100
+wait 200
+expect par8 1
+expect par9 2
+expect par10 1
+expect par11 2
+shot swapped.png
+wait 4000
+expect level >90
+# past the last instrument the knob stops
+turn K2 3 100
+expect par9 2
+# Rise: the pulse bass, the saw pad, the arpeggio, the saw lead
+turn PRESET 2 100
+wait 200
+expect piece 2
+expect par8 1
+expect par9 0
+expect par10 1
+expect par11 0
+shot rise.png
+# back to Hollow: the band as it was left there
+turn PRESET -2 100
+wait 200
+expect par9 2
+press SAVE
+wait 1700
+release SAVE
+wait 200
+expect par8 0
+expect par9 0
+expect par10 0
+expect par11 0

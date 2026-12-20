@@ -1,0 +1,8 @@
+{
+  "what": "A generative ambient bed to play guitar over: a loop of chords in your key that plays a little differently on every pass, and a sound that climbs from a dark drone to a wide peak and falls away. No drums. Play a lead on the keys, or let it play alone and answer your phrases.",
+  "author": "psjostrom",
+  "kinds": ["synth"],
+  "play": "https://psjostrom.github.io/dimma/emu/",
+  "image": "docs/img/screen-play.png",
+  "color": "#7BC6DE"
+}

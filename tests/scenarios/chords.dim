@@ -1,0 +1,80 @@
+# the key and the loop: HOME held and a key sets the root; the CHORDS page's knobs; EDIT held and white keys enter a
+# loop of your own; a mood keeps the key and the loop; saved across a restart; an older project gives the defaults
+wait 300
+press HOME
+key 4 down 100
+wait 50
+key 4 up
+release HOME
+wait 100
+expect par4 9
+expect view 0
+shot key-a.png
+tap EDIT
+turn K2 -4 100
+expect par5 1
+wait 100
+shot dorian.png
+turn K3 5 100
+expect par6 9
+turn K4 -1 100
+expect par7 0
+wait 1500
+shot loop9.png
+# a loop of your own: the first, the fourth and the fifth white key from the root (the key's chords I, IV, V)
+press EDIT
+key 0 down 100
+wait 50
+key 0 up
+key 6 down 100
+wait 50
+key 6 up
+key 7 down 100
+wait 50
+key 7 up
+wait 100
+shot own-entering.png
+release EDIT
+wait 100
+expect par6 12
+expect par28 1
+expect par29 4
+expect par30 5
+expect par31 0
+expect view 1
+wait 1500
+shot own.png
+# another mood: the key and the loop stay, the sound's settings are the mood's
+turn PRESET 2 100
+wait 100
+expect piece 2
+expect par4 9
+expect par6 12
+expect par2 76
+shot mood-rise.png
+tap PLAY
+wait 3000
+tap SAVE
+wait 300
+expect dirty 0
+reboot
+wait 500
+expect piece 2
+expect par4 9
+expect par5 1
+expect par6 12
+expect par29 4
+# an older project in the store (an older DIMMA's, then AMB-1's): the defaults
+storeold 1
+reboot
+wait 500
+expect piece 0
+expect par4 4
+expect par6 4
+turn PRESET 1 100
+wait 100
+expect piece 1
+storeold amb
+reboot
+wait 500
+expect piece 0

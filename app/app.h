@@ -1,13 +1,17 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 Charles Vestal */
-/* AMB-1 app: the project (everything that is saved), the app's entry points and its half of the contract with
+ * Copyright (C) 2026 Charles Vestal
+ * Copyright (C) 2026 psjostrom */
+/* DIMMA app: the project (everything that is saved), the app's entry points and its half of the contract with
  * fm1-base (device/unity.c, host/plat_host.c). */
 #pragma once
 #include <stdint.h>
 #include "plat.h"
-#include "amb.h"
+#include "dimma.h"
 
-#define APP_NAME "AMB-1"
+#define APP_NAME "DIMMA"
+#define APP_SPLASH_RGB RGB(150, 200, 220)
+#define APP_TAGLINE "A BED FOR GUITAR"
+#define APP_TOUCH                        /* velocity from the keys (lib/touch.h) */
 #define APP_BLOCK 256u                   /* frames per audio block: 5.8 ms at 44.1 kHz */
 #ifdef APP_VERSION                       /* a release build passes its own (tools/build.py --release) */
 #define EN_VERSION APP_VERSION
@@ -15,28 +19,24 @@
 #define EN_VERSION "DEV"
 #endif
 
-/* the store: the project at 0xFC000 and the panel calibration at 0xDC000, where AMB-1 0.9 kept them (an update keeps
- * the pieces) */
+/* the store: the project at 0xFC000 and the panel calibration at 0xDC000, as AMB-1 and the Felucca family */
 enum { OBJ_PROJ, OBJ_PANEL, OBJ_NOBJ };
 #define APP_STORE_MAP {0xFC000u, 0xDC000u}
-#define PROJ_MAGIC 0x314F4E45u           /* "ENO1" */
-#define PROJ_FORMAT 4u                   /* 4: the bass's and the pulse's own settings (3 is carried over;
-                                          * older formats give the recipes) */
+#define PROJ_MAGIC 0x314D4944u           /* "DIM1": another firmware's project (AMB-1's "ENO1") gives the defaults */
+#define PROJ_FORMAT 7u
 #define NPIECES EN_NPIECES
 
 typedef struct {
     int16_t par[P_NPARAMS];
-    uint16_t pool;
 } slot_t;
 
 typedef struct {
     uint32_t magic, format;
-    int16_t par[P_NPARAMS];              /* the piece playing, as it is now (amb.h P_*) */
-    uint16_t pool;                       /* its scale, relative to the root (bit 0 = the root) */
+    int16_t par[P_NPARAMS];              /* the mood playing, as it is now, and the player's (dimma.h P_*) */
     uint8_t leds;                        /* lights: 0 off, 1 keys and the buttons' glow, 2 keys only */
-    uint8_t piece;                       /* which piece */
+    uint8_t piece;                       /* which mood */
     uint8_t rsv0[2];
-    slot_t slot[NPIECES];                /* every piece as it was left (Tune and MIDI out are global) */
+    slot_t slot[NPIECES];                /* every mood as it was left (the player's parameters are kept once, above) */
     uint8_t rsv[16];                     /* room to grow */
 } project_t;
 
@@ -47,8 +47,8 @@ int project_load(void);                  /* 0 = loaded; else defaults are in pla
 int project_save(void);                  /* 0 = saved and verified */
 void project_apply(void);                /* every value to the engine (boot, load) */
 const char *piece_name(int i);
-void project_piece(int i);               /* the playing piece kept, piece i taken up as it was left */
-void project_piece_reset(void);          /* the playing piece back to its recipe */
+void project_piece(int i);               /* the playing mood kept, mood i taken up as it was left */
+void project_piece_reset(void);          /* the playing mood back to its recipe */
 
 void ui_init(void);
 void ui_frame(void);
@@ -65,12 +65,10 @@ void app_frame(void);
 void app_input_only(void);
 void app_say(const char *a, const char *b);
 
-/* the host simulator's part (app/host.c): AMB-1's checks, its commands, the screen reader's dump */
+/* the host simulator's part (app/host.c): DIMMA's checks and its commands */
 #define APP_HOST_EXPECT
 int app_expect(const char *what, int *got);
 #define APP_HOST_CMD
 int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d);
-#define APP_HOST_SPEAKDUMP
-void app_speak_dump(void);
 #define APP_HOST_REBOOT
 void app_host_reboot(void);              /* the project forgotten, as RAM is at a restart */

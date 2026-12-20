@@ -1,0 +1,37 @@
+# the climb: REC starts one, the build rises to the peak and falls back to calm; SEL is ALONE on and off
+wav climb.wav
+turn K3 80 5
+wait 200
+expect par2 140
+turn K1 -25 5
+wait 3000
+expect phase 0
+expect build <5
+shot calm.png
+tap REC
+wait 500
+expect phase 1
+wait 30000
+expect build >20
+shot climbing.png
+wait 30000
+expect build >90
+shot peak.png
+wait 60000
+expect phase 0
+expect build <10
+wavstop
+expect peak_db_max -0.5
+tap SEL
+wait 300
+expect par27 1
+shot alone.png
+tap SEL
+wait 100
+expect par27 0
+# PLAY rests: the layers fade, the tails ring on
+tap PLAY
+wait 200
+expect playing 0
+wait 8000
+expect level <2

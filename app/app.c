@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Copyright (C) 2026 Charles Vestal */
-/* AMB-1 on fm1-base: the app's unity build (compiled into fm1-base's, after the platform) and the glue between
- * fm1-base's contract (app.h) and AMB-1's parts: the project (project.c), the UI (ui.c) and the engine (dsp/amb.c,
+ * Copyright (C) 2026 Charles Vestal
+ * Copyright (C) 2026 psjostrom */
+/* DIMMA on fm1-base: the app's unity build (compiled into fm1-base's, after the platform) and the glue between
+ * fm1-base's contract (app.h) and DIMMA's parts: the project (project.c), the UI (ui.c) and the engine (dsp/dimma.c,
  * its own -O2 unit). */
 #include "project.c"
 #include "ui.c"
 
-/* the engine's MIDI out (clock, notes when MIDI out is on): to USB */
+/* the engine's MIDI out (clock; the layers' notes and the keys when MIDI out is on): to USB */
 void en_midi_out(uint32_t st, uint32_t d1, uint32_t d2) { plat_midi_out(st >> 4 | st << 8 | d1 << 16 | d2 << 24); }
 
 /* ---- the contract */

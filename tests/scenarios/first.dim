@@ -1,0 +1,59 @@
+# a first look and listen: it plays from power-on in E minor, the first chord of the loop; the pages
+wav first.wav
+wait 200
+expect playing 1
+expect par4 4
+expect par5 5
+expect piece 0
+wait 3000
+shot play.png
+expect level >90
+expect slot 0
+expect chordroot 4
+expect bassnote 40
+wait 6000
+expect slot 1
+expect chordroot 0
+wait 30000
+expect sixteenths >40
+wavstop
+expect peak_db_max -0.5
+expect peak_db_min -40
+tap EDIT
+wait 100
+shot chords.png
+expect view 1
+tap ARP
+wait 100
+shot band.png
+expect view 2
+tap SEQ
+wait 100
+expect view 3
+shot mix.png
+turn K2 -3
+wait 100
+expect par13 53
+tap ENV
+wait 100
+shot sound.png
+tap LFO
+wait 100
+shot lead.png
+tap FX
+wait 100
+shot space.png
+tap GLO
+wait 100
+shot setup.png
+expect view 7
+# SELECT steps through the pages, from the last back to the first
+turn SELECT -7 100
+expect view 0
+# a knob turned: its row is lit for a moment
+turn K1 3
+wait 100
+expect par0 28
+shot turning.png
+wait 1500
+shot after.png
