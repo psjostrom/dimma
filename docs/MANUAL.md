@@ -1,11 +1,11 @@
 # DIMMA
 
-DIMMA turns your M-VAVE FM-1 into a bed to write and play guitar over. Switch it on and it plays a loop of chords
+DIMMA turns your M-VAVE FM-1 into dark ambient that plays by itself. Switch it on and it plays a loop of chords
 in your key, in time. The loop stays the same, so you can learn it by ear, and DIMMA plays it a little differently on
-every pass. The sound can climb from a bare drone to a wide peak and fall away again. At calm DIMMA stays low and
-dark, and the middle is left free for the guitar. There are no drums.
+every pass. The sound can climb from a bare drone to a wide peak and fall away again. There are no drums.
 
-Press SEL and DIMMA plays alone: it fills the middle too, and a lead voice plays phrases and answers yours.
+Press SEL and DIMMA plays alone: it fills the middle too, and a lead voice plays phrases and answers yours. Without
+SEL, DIMMA stays low and dark at calm and leaves the middle free, for the keys or for a guitar.
 
 ---
 
@@ -64,7 +64,7 @@ DIMMA starts playing in E minor as soon as you switch it on: Em, C, G, D, two ba
 2. **Set your key.** Hold HOME and press a key: its note is the new root. Turn ALGORITHM for the scale.
 3. **Choose the chords.** Press EDIT. KNOB 3 steps through twelve loops, shown as the chords they are in your key.
    KNOB 4 sets how many bars each chord lasts.
-4. **Play guitar.** The chord playing is at the top right of the screen. The line under it shows how far through
+4. **Listen, or play along.** The chord playing is at the top right of the screen. The line under it shows how far through
    the chord the loop is.
 5. **Let it climb.** Press REC. The sound climbs to a peak over the next loops, holds, and falls back. Press REC
    during a climb and it falls at once. Or turn ARC (HOME, KNOB 2) and it climbs by itself now and then.

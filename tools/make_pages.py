@@ -38,8 +38,8 @@ LANDING = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DIMMA · A bed to play guitar over, for the FM-1</title>
-<meta name="description" content="DIMMA turns the M-VAVE FM-1 into a bed to play guitar over: a loop of chords in your key that plays a little differently on every pass, and a sound that climbs from a bare drone to a wide peak. The middle is left free for the guitar.">
+<title>DIMMA · Dark ambient that climbs and falls, for the FM-1</title>
+<meta name="description" content="DIMMA turns the M-VAVE FM-1 into dark ambient that plays by itself: a loop of chords in your key that plays a little differently on every pass, and a sound that climbs from a bare drone to a wide peak and falls away. No drums.">
 <meta name="theme-color" content="#060a10">
 <style>
 /* the device's screen: mist at night, pale text, a cold accent and a warm one */
@@ -76,10 +76,10 @@ code { font-size: .9em; }
 <body>
 <main>
 <h1>DIMMA</h1>
-<p class="sub">A bed to play guitar over, for the M-VAVE FM-1</p>
+<p class="sub">Dark ambient that climbs and falls, for the M-VAVE FM-1</p>
 <p class="lede">DIMMA plays a loop of chords in your key, in time, and plays the loop a little differently on
-every pass. The sound can climb from a bare drone to a wide peak and fall away again. At calm DIMMA stays low and dark, and the
-middle is left free for the guitar. There are no drums.</p>
+every pass. The sound can climb from a bare drone to a wide peak and fall away again. There are no drums. Listen to
+it as it is, play a lead on the keys, or play guitar over it.</p>
 <div class="shots">
   <img src="img/screen-play.png" width="240" height="240" alt="DIMMA's screen: the Play page, four knobs with large names and values, the chord at the top right">
   <img src="img/screen-chords.png" width="240" height="240" alt="DIMMA's screen: the Chords page, the key, the scale and the loop Em C G D">

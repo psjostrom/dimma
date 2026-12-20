@@ -10,7 +10,7 @@
 
 #define APP_NAME "DIMMA"
 #define APP_SPLASH_RGB RGB(150, 200, 220)
-#define APP_TAGLINE "A BED FOR GUITAR"
+#define APP_TAGLINE "CLIMBS AND FALLS"
 #define APP_TOUCH                        /* velocity from the keys (lib/touch.h) */
 #define APP_BLOCK 256u                   /* frames per audio block: 5.8 ms at 44.1 kHz */
 #ifdef APP_VERSION                       /* a release build passes its own (tools/build.py --release) */

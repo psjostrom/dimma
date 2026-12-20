@@ -1,10 +1,10 @@
 # DIMMA for the M-VAVE FM-1
 
-DIMMA turns the M-VAVE FM-1 into a bed to write and play guitar over. It plays a loop of chords in your key, in time,
+DIMMA turns the M-VAVE FM-1 into dark ambient that plays by itself. It plays a loop of chords in your key, in time,
 and plays the loop a little differently on every pass. The sound can climb from a bare drone to a wide peak and fall
-away again. At calm
-DIMMA stays low and dark, and the middle is left free for the guitar. There are no drums. Press SEL and it plays
-alone: it fills the middle, and a lead voice plays phrases and answers yours.
+away again. There are no drums. Press SEL and it plays alone: it fills the middle, and a lead voice plays phrases
+and answers yours. Without SEL, DIMMA stays low and dark at calm and leaves the middle free, for the keys or for a
+guitar.
 
 ![The Play page: the four knobs, large](docs/img/screen-play.png) ![The Chords page: the loop Em C G D](docs/img/screen-chords.png) ![During a climb](docs/img/screen-climb.png)
 
