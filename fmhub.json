@@ -4,5 +4,6 @@
   "kinds": ["synth"],
   "play": "https://psjostrom.github.io/dimma/emu/",
   "image": "docs/img/screen-play.png",
-  "color": "#7BC6DE"
+  "color": "#7BC6DE",
+  "verify": "hub-61454e06"
 }
