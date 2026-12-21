@@ -5,7 +5,7 @@
   "author": "psjostrom",
   "license": "MPL-2.0",
   "tagline": "Dark ambient that climbs and falls",
-  "description": "DIMMA turns the M-VAVE FM-1 into dark ambient that plays by itself: a loop of chords in your key that repeats in time and plays a little differently on every pass, and a sound that climbs from a bare drone to a wide peak and falls away. No drums. Press SEL and it plays alone, with a lead voice that plays phrases of its own and answers the phrases you play. Without SEL it stays low and dark at calm and leaves the middle free, for the keys or for a guitar.",
+  "description": "DIMMA turns the M-VAVE FM-1 into dark ambient that plays by itself: a loop of chords in your key that repeats in time and plays a little differently on every pass, and a sound that climbs from a bare drone to a wide peak and falls away. No drums. Press SEL and it plays alone, with a lead voice that plays phrases of its own and answers the phrases you play. Without SEL it stays low and dark at calm and leaves the middle free, for the keys or any other instrument.",
   "tags": ["ambient", "generative", "chords"],
   "install": "https://psjostrom.github.io/dimma/install/",
   "site": "https://psjostrom.github.io/dimma/",

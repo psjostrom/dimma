@@ -1,24 +1,31 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 Charles Vestal
  * Copyright (C) 2026 psjostrom */
-/* The instrument: a bed to play guitar over. A loop of chords in one key repeats in time, and the sound climbs from
+/* The instrument: dark ambient that plays by itself, alone or with a player. A loop of chords in one key repeats in time, and the sound climbs from
  * a bare drone to a wide peak and falls away. The climb changes the sound and hardly its level.
  *
  *   BASS     on the chord's root, under a guitar's low E: a sine (Sub), a sine with a filtered saw that opens in
- *            time (Pulse), or a sine with two detuned saws an octave up (Reese). PULSE makes it throb in time.
+ *            time (Pulse), a sine with two detuned saws an octave up (Reese), or a sine under a plucked saw that
+ *            plays the root and its octave in turn (Pluck). PULSE makes it throb in time.
  *   PAD      four voices on the chord, each chord swelling in: saws through a dark low-pass (Saw), a pulse wave
- *            whose width moves (Hollow), or an ensemble of saws (Strings).
+ *            whose width moves (Hollow), an ensemble of saws (Strings), sines with their octave and twelfth
+ *            (Organ), or saws through two vowel formants that open from "oo" to "ah" (Choir).
  *   GROWL    saws on the root and its fifth through a drive and a low-pass. It comes in as the build rises.
- *   TOP      over the pad: sines an octave over its notes that tremble in sixteenths at the peak (Shimmer), or the
- *            chord's notes one at a time, in time (Arp).
- *   LEAD     one gliding voice the player plays on the white keys, in the scale: Saw, Bowed or Whistle.
+ *   TOP      over the pad: sines an octave over its notes that tremble in sixteenths at the peak (Shimmer), the
+ *            chord's notes one at a time, in time (Arp), or the chord's notes struck and left to ring (Bells).
+ *   LEAD     one gliding voice the player plays on the white keys, in the scale: Saw, Bowed, Whistle or Brass.
  *
- * A mood picks an instrument for each layer, and the player can swap any of them (the BAND page).
+ * The pad, the top, the lead and the bass each pass a chorus of their own, as in a Juno-60: a short delay read at
+ * one place a side, and a slow triangle moves the two places opposite ways. Over 50 it goes deeper and faster than a
+ * Juno. The delays get little under 150 Hz and the growl passes none, so the bottom stays still.
+ *
+ * A mood picks an instrument for each layer, a scale and a loop of chords, and the player can change any of them
+ * (the layers' pages and the CHORDS page). The key's root is the player's: no mood changes it.
  *
  * BUILD is how far up the climb the sound is. ARC climbs and falls by itself, on the loop's boundaries. VARY is how
  * much a pass through the loop differs from the pass before it: at 0 the loop repeats exactly. With ALONE
  * off, the pad and the growl stay under about 500 Hz and the lead plays only what the player plays: the middle is
- * left for a guitar. With ALONE on, the filters open into the middle and the lead plays phrases of its own, and
+ * left for the player. With ALONE on, the filters open into the middle and the lead plays phrases of its own, and
  * answers the player's.
  *
  * Then an echo on the tempo (two lines, left and right in turn) and Dattorro's plate.
@@ -32,7 +39,7 @@
 #define EN_SR 44100.0f
 #define EN_NPAD 4                      /* pad voices */
 #define EN_NSLOT 4                     /* chords in a loop, at most */
-#define EN_NLOOPS 12                   /* ready-made loops; Chords = EN_NLOOPS is the player's own */
+#define EN_NLOOPS 13                   /* ready-made loops; Chords = EN_NLOOPS is the player's own */
 #define EN_NWHITE 16                   /* white keys: the lead's notes */
 
 /* modes: pools relative to the root (bit i: root + i semitones) */
@@ -42,17 +49,19 @@ extern const char *const EN_MODE_NAME[EN_NMODES];
 extern const uint16_t EN_MODE_POOL[EN_NMODES];
 extern const char *const EN_NOTE_NAME[12];
 
-/* parameters, in the screen's pages: value ranges in en_param_info() */
+/* parameters: value ranges in en_param_info(), and which page shows which in ui.c */
 enum {
     P_BUILD, P_ARC, P_TEMPO, P_VARY,                  /* PLAY */
-    P_ROOT, P_MODE, P_LOOP, P_BARS,                   /* CHORDS: the player's */
-    P_VBASS, P_VPAD, P_VTOP, P_VLEAD,                 /* BAND: the instrument of each layer */
-    P_BASS, P_PAD, P_TOP, P_LEAD,                     /* MIX: the level of each layer */
-    P_WARMTH, P_GROWL, P_PULSE,                       /* SOUND */
-    P_GLIDE, P_LTONE, P_LOCT,                         /* LEAD (the octave is the player's) */
+    P_ROOT, P_MODE, P_LOOP, P_BARS,                   /* CHORDS: the root is the player's */
+    P_VBASS, P_VPAD, P_VTOP, P_VLEAD,                 /* the instrument of each layer */
+    P_BASS, P_PAD, P_TOP, P_LEAD,                     /* the level of each layer */
+    P_WARMTH, P_GROWL, P_PULSE,                       /* the pad's Tone, the growl (set by the mood), the bass's pulse */
+    P_GLIDE, P_LTONE, P_LOCT,                         /* the lead: its glide (set by the mood), its Tone, its octave (the player's) */
     P_ECHO, P_ETIME, P_REPEATS, P_REVERB,             /* SPACE */
     P_TUNE, P_ALONE, P_C1, P_C2, P_C3, P_C4,          /* the player's: tuning, alone, the own loop's chords */
     P_SIZE, P_SWELL, P_COLOUR, P_PRATE, P_TREM,       /* set by the mood only */
+    P_CHPAD, P_CHTOP, P_CHLEAD, P_CHBASS,             /* the chorus of the pad, of the top, of the lead and of the bass */
+    P_TTONE,                                          /* the top's Tone */
     P_NPARAMS
 };
 typedef struct {
@@ -61,7 +70,7 @@ typedef struct {
 } en_param_t;
 const en_param_t *en_param_info(int i);
 void en_param_text(int i, int v, char *buf);   /* the value as the screen shows it (10 bytes) */
-int en_param_global(int i);                    /* 1: the player's (key, loop, tuning), kept across moods */
+int en_param_global(int i);                    /* 1: the player's (the root, the tuning), kept across moods */
 
 /* commands (main loop -> render) */
 void en_init(void);
@@ -112,6 +121,13 @@ void en_voice_lead(const int *from, const int *pcs, int ntones, int *to, int lo,
 const char *en_chord_name(const int *pcs, int n, char *buf);   /* "Em", "Dsus4", "C" ... */
 /* the loop the parameters describe: its chords as scale degrees (0 the key's own chord); count 1..EN_NSLOT */
 int en_loop_slots(const int16_t *par, uint8_t *deg);
+/* the bells' next note: the chord of the pad's four notes, from A3 to C5, skip notes on from the one struck last,
+ * upwards while *up, turning at the ends; never the note struck last */
+int en_bell_next(const int *pad4, int last, int *up, int skip);
+/* A note borrowed from a neighbouring scale in place of note: the note a semitone over it or under it (over first
+ * with up), if it is one of the two notes that the scales a fifth away add, is not the key's other third, and is no
+ * semitone from a note of the pad. Otherwise note. */
+int en_borrow(uint32_t pool, int root, const int *pad4, int note, int up);
 /* the lead's note for scale step li (0 the root, in the octave around middle C; white key k plays step k) */
 int en_step_note(uint32_t pool, int root, int oct, int li);
 
@@ -119,9 +135,9 @@ int en_step_note(uint32_t pool, int root, int oct, int li);
 #define EN_NPIECES 8
 
 /* the instruments of each layer */
-enum { VB_SUB, VB_PULSE, VB_REESE, EN_NVBASS };
-enum { VP_SAW, VP_HOLLOW, VP_STRINGS, EN_NVPAD };
-enum { VT_SHIMMER, VT_ARP, EN_NVTOP };
-enum { VL_SAW, VL_BOWED, VL_WHISTLE, EN_NVLEAD };
+enum { VB_SUB, VB_PULSE, VB_REESE, VB_PLUCK, EN_NVBASS };
+enum { VP_SAW, VP_HOLLOW, VP_STRINGS, VP_ORGAN, VP_CHOIR, EN_NVPAD };
+enum { VT_SHIMMER, VT_ARP, VT_BELLS, EN_NVTOP };
+enum { VL_SAW, VL_BOWED, VL_WHISTLE, VL_BRASS, EN_NVLEAD };
 const char *en_piece_name(int i);
 void en_piece(int i, int16_t *par);            /* the recipe; the player's parameters are left as they are */

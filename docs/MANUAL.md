@@ -5,7 +5,7 @@ in your key, in time. The loop stays the same, so you can learn it by ear, and D
 every pass. The sound can climb from a bare drone to a wide peak and fall away again. There are no drums.
 
 Press SEL and DIMMA plays alone: it fills the middle too, and a lead voice plays phrases and answers yours. Without
-SEL, DIMMA stays low and dark at calm and leaves the middle free, for the keys or for a guitar.
+SEL, DIMMA stays low and dark at calm and leaves the middle free, for the keys or any other instrument.
 
 ---
 
@@ -62,14 +62,15 @@ DIMMA starts playing in E minor as soon as you switch it on: Em, C, G, D, two ba
 
 1. **Listen.** Turn MASTER to set the volume.
 2. **Set your key.** Hold HOME and press a key: its note is the new root. Turn ALGORITHM for the scale.
-3. **Choose the chords.** Press EDIT. KNOB 3 steps through twelve loops, shown as the chords they are in your key.
+3. **Choose the chords.** Press EDIT. KNOB 3 steps through thirteen loops, shown as the chords they are in your key.
    KNOB 4 sets how many bars each chord lasts.
 4. **Listen, or play along.** The chord playing is at the top right of the screen. The line under it shows how far through
    the chord the loop is.
 5. **Let it climb.** Press REC. The sound climbs to a peak over the next loops, holds, and falls back. Press REC
    during a climb and it falls at once. Or turn ARC (HOME, KNOB 2) and it climbs by itself now and then.
-6. **Change the mood.** Turn PRESETS. Your key and your chords stay as they are.
-7. **Set the balance.** Press SEQ for the Mix page: the level of the bass, the pad, the top and the lead.
+6. **Change the mood.** Turn PRESETS. Each mood has its own band, scale and chords. Your key stays as it is.
+7. **Set the balance.** ARP, SEQ, ENV and LFO open the bass, the pad, the top and the lead. KNOB 2 is the level on
+   all four.
 
 To write a loop of your own, hold EDIT and press one to four white keys. The first white key is the key's own chord,
 the second the chord on the scale's second note, and so on. Let go of EDIT and the loop plays from the next bar.
@@ -88,7 +89,7 @@ the second the chord on the scale's second note, and so on. Let go of EDIT and t
 | PLAY | Plays / rests |
 | REC | A climb starts now. During a climb: it falls now |
 | SEL (press SELECT) | ALONE on / off |
-| HOME · EDIT · ARP · SEQ · ENV · LFO · FX · GLO | The pages: Play, Chords, Band, Mix, Sound, Lead, Space, Setup |
+| HOME · EDIT · ARP · SEQ · ENV · LFO · FX · GLO | The pages: Play, Chords, Bass, Pad, Top, Lead, Space, Setup |
 | KNOB 1–4 | The values on the screen, top to bottom |
 | SELECT (turn) | The previous or next page |
 | OCT− / OCT+ | The lead's octave |
@@ -101,7 +102,7 @@ the second the chord on the scale's second note, and so on. Let go of EDIT and t
 ![The Play page](img/screen-play.png "The Play page") ![The Chords page](img/screen-chords.png "The Chords page") ![During a climb](img/screen-climb.png "During a climb")
 
 The four rows are the four knobs, top to bottom: the knob's name and its value. The row of the knob you turn lights
-up for a moment. A page with three values leaves the last row empty.
+up for a moment. The Setup page has three values, and its last row is empty.
 
 Above them:
 
@@ -121,33 +122,34 @@ the key of the note the lead plays by itself lights fully.
 
 ## 5. The sound
 
-There are five layers. Four of them have a choice of instruments, and a mood picks one of each: its band. Press ARP
-for the Band page to swap them yourself. All of them are the same family: saws, pulses and sines through dark
-filters.
+There are five layers. Four of them have a choice of instruments, and a mood picks one of each: its band. Each of the
+four has a page: ARP opens the bass, SEQ the pad, ENV the top and LFO the lead. On all four, KNOB 1 swaps the
+instrument and KNOB 2 is its level. All of them are the same family: saws, pulses and sines through dark
+filters. None of them has noise in it.
 
-![The Band page](img/screen-band.png "The Band page")
+![The Bass page](img/screen-bass.png "The Bass page") ![The Pad page](img/screen-pad.png "The Pad page")
 
 | Layer | Instruments |
 |---|---|
-| Bass | **Sub**: a deep sine on the chord's root. **Pulse**: a low note that repeats in time, its filter opening on each one. **Reese**: two detuned saws that beat slowly |
-| Pad | **Saw**: four notes of the chord through a dark filter. **Hollow**: the same notes as pulse waves whose width drifts. **Strings**: saws that a slow and a fast wobble detune, like a string machine |
-| Growl | Saws on the root and its fifth through a drive. It comes in as the sound climbs |
-| Top | **Shimmer**: soft sines an octave over the pad, mostly in the reverb. **Arp**: the chord's notes plucked one at a time, in eighths |
-| Lead | **Saw**: one gliding voice. **Bowed**: it comes in slowly and is darker. **Whistle**: a sine |
+| Bass | **Sub**: a deep sine on the chord's root. **Pulse**: a low note that repeats in time, its filter opening on each one. **Reese**: two detuned saws that beat slowly. **Pluck**: a plucked low note in time, on the root and its octave in turn |
+| Pad | **Saw**: four notes of the chord through a dark filter. **Hollow**: the same notes as pulse waves whose width drifts. **Strings**: saws that a slow and a fast wobble detune, like a string machine. **Organ**: sines with their octave and twelfth, like drawbars. **Choir**: saws through two vowel filters, "oo" at calm and "ah" at the peak |
+| Growl | Saws on the bass's root and its fifth through a drive. It comes in as the sound climbs. The mood sets how much of it there is, and it follows the bass's level |
+| Top | **Shimmer**: soft sines an octave over the pad, mostly in the reverb. **Arp**: the chord's notes plucked one at a time, in eighths. **Bells**: the chord's notes struck one at a time and left to ring, as triangle waves with a higher one that dies away first. They walk up and down through the chord and seldom strike one note twice in a row. A note every half bar, and every beat near the peak |
+| Lead | **Saw**: one gliding voice. **Bowed**: it comes in slowly and is darker. **Whistle**: a sine. **Brass**: each note opens its filter, like a horn |
 
-Each new chord swells in. Then an echo on the tempo, its repeats falling left and right in turn, and a plate reverb.
+Each new chord swells in. The bass, the pad, the top and the lead each have a chorus of their own that makes them
+wider and thicker. The lowest part of the bass goes past its chorus, and the growl has none, so the bottom stays
+still. Then an echo on the tempo, its repeats falling left and right in
+turn, and a plate reverb.
 
-**The mix.** Press SEQ for the Mix page. Its four knobs are the levels of the bass, the pad, the top and the lead,
-in the same order as on the Band page. A mood sets the bass, the pad and the top to 65 or under and the lead to 80 or under, so every
-level has room above it: 100 is about 6 dB louder than 70 and 10 dB louder than 56. The growl has its own knob on the Sound page.
+**The levels.** A mood sets the bass, the pad and the top to 65 or under and the lead to 80 or under, so every level
+has room above it: 100 is about 6 dB louder than 70 and 10 dB louder than 56.
 
-![The Mix page](img/screen-mix.png "The Mix page")
-
-**The tempo** is in the bass and the top. PULSE (ENV, KNOB 3) sets how hard the bass pulses in time: on the beat or
-in eighths, by the mood. The Pulse bass and the Arp top play notes in time, so the tempo is easiest to hear with
+**The tempo** is in the bass and the top. PULSE (ARP, KNOB 3) sets how hard the bass pulses in time: on the beat or
+in eighths, by the mood. The Pulse and Pluck basses and the Arp and Bells tops play notes in time, so the tempo is easiest to hear with
 them. A delay pedal set to the same tempo locks to it.
 
-**With a guitar** (ALONE off), the pad and the growl stay below about 500 Hz at calm, and the lead plays only what
+**With you** (ALONE off), the pad and the growl stay below about 500 Hz at calm, and the lead plays only what
 you play. **Alone** (SEL), their filters open into the middle at calm too. The lead plays phrases of its own with
 long rests between them. Play three notes or more and pause for two beats: it answers with your rhythm and its own
 notes, ending on the chord's root or fifth, and it keeps your phrase as its theme.
@@ -165,8 +167,11 @@ in, one after another, and each happens more often the higher VARY is:
 | 20 | A chord gives way to a close relative: the chord a third above or below it, which shares two of its notes. The first chord of the loop never does. One chord in a pass, two from 70 |
 | 30 | A pass plays without the bass. In a mood with the Arp on top, it may play without the pad instead |
 | 40 | A pass plays the loop on other chords of your scale: Em C G D becomes Bm G D Am, or C Am Em Bm. The loop comes back on the next pass |
+| 40 | The bells and the phrases the lead plays by itself borrow a note from a neighbouring scale now and then: in E minor a C# or an F. A borrowed note comes only where no note of the pad is a semitone from it |
 
-The screen always shows the chord that plays. Every note stays in your scale. A loop you change plays as you set it
+From 1 the bells also strike a note twice now and then, and from 10 a note of the scale beside the chord's.
+
+The screen always shows the chord that plays. Apart from the borrowed notes, every note stays in your scale. A loop you change plays as you set it
 the first time. Passes without a layer and passes on other chords happen at calm only, not during a climb. In the
 pentatonic scales the chords themselves never change.
 
@@ -194,36 +199,91 @@ calm, so the volume you set at calm suits the peak too.
 
 ## 7. The moods
 
-| | | Band: bass, pad, top, lead | |
-|---|---|---|---|
-| 1 | Hollow | Sub, Saw, Shimmer, Saw | Warm and slow: a dark pad that swells, a soft sub. 60 bpm |
-| 2 | Halo | Sub, Strings, Shimmer, Whistle | Warm and brighter. 66 bpm |
-| 3 | Rise | Pulse, Saw, Arp, Saw | A pulsing bass and an arpeggio in eighths. Climbs by itself to a trembling peak. 76 bpm |
-| 4 | Summit | Reese, Strings, Shimmer, Bowed | A long climb to a wide, trembling peak with growl. 68 bpm |
-| 5 | March | Pulse, Hollow, Arp, Bowed | A strong pulse in eighths, short climbs. 92 bpm |
-| 6 | Ember | Reese, Hollow, Shimmer, Whistle | Dark: growl, little shimmer, a slow pulse. 56 bpm |
-| 7 | Abyss | Sub, Saw, none, Bowed | Darkest: a heavy sub and growl, a pulse like a slow heartbeat. 50 bpm |
-| 8 | Static | Pulse, Hollow, Arp, Saw | Tense: growl, a quiet arpeggio, a trembling peak, climbs by itself. 62 bpm |
+| | | Band: bass, pad, top, lead | Scale and chords, in E | |
+|---|---|---|---|---|
+| 1 | Hollow | Sub, Hollow, Shimmer, Saw | Dorian: Em A Bm, two bars each | Warm and slow: a dark pad that swells, a soft sub. 60 bpm |
+| 2 | Halo | Sub, Choir, Shimmer, Whistle | Major: E A C#m A, two bars each | The lightest: a choir over major chords. 66 bpm |
+| 3 | Rise | Pulse, Saw, Arp, Saw | Minor: Em C G D, two bars each | A pulsing bass and an arpeggio in eighths. Climbs by itself to a trembling peak. 76 bpm |
+| 4 | Summit | Reese, Strings, Shimmer, Bowed | Minor: C D Em Em, two bars each | A long climb to a wide, trembling peak with growl. 68 bpm |
+| 5 | March | Pluck, Hollow, Arp, Brass | Minor: Em D C D, two bars each | A plucked bass in eighths and a brass lead, short climbs. 92 bpm |
+| 6 | Ember | Reese, Organ, Bells, Whistle | Minor: Em Bm C Am, two bars each | Dark: an organ, slow bells, growl. 56 bpm |
+| 7 | Abyss | Sub, Choir, Bells, Bowed | Minor: Em C, four bars each | Darkest: a heavy sub and growl, a low choir, a pulse like a slow heartbeat. 50 bpm |
+| 8 | Static | Pluck, Organ, Bells, Brass | Dorian: Em G D A, a bar each | Tense: quick chords, growl, a trembling peak, climbs by itself. 62 bpm |
 
-A mood sets the band, the mix, the sound, the tempo, the pulse, the climb and VARY. It never changes your key, your scale, your
-chords, the lead's octave, the tuning or ALONE. Each mood remembers how you left it, the band too.
+A mood sets the band, the scale, the chords, the levels, the sound, the chorus, the growl, the lead's glide, the tempo, the pulse, the climb and VARY. You can
+change any of them, and each mood remembers how you left it. A mood never changes your key, your own chords, the
+lead's octave, the tuning or ALONE.
 
 ---
 
 ## 8. The pages
 
-| Button | Page | KNOB 1 | KNOB 2 | KNOB 3 | KNOB 4 |
-|---|---|---|---|---|---|
-| HOME | Play | Build | Arc: Off, Short, Medium, Long | Tempo, 50–140 | Vary: how much a pass differs from the last |
-| EDIT | Chords | Key | Scale | The loop | Bars a chord: 1, 2, 4, 8 |
-| ARP | Band | The bass | The pad | The top | The lead |
-| SEQ | Mix | Bass: its level | Pad: its level | Top: its level | Lead: its level |
-| ENV | Sound | Warmth: how open the pad is | Growl | Pulse: how hard the bass pulses in time | |
-| LFO | Lead | Glide | Tone | Octave | |
-| FX | Space | Echo | Echo time: 1/8, 1/8., 1/4, 1/4., 1/2 | Repeats | Reverb |
-| GLO | Setup | Tune, ±50 cents | Lights: On, Keys, Off | (the audio load) | |
+A button opens a page. The four knobs set the four values on the page, top to bottom. Turn SELECT for the previous
+or the next page.
 
-The last step of the loop knob is the loop you entered yourself.
+### Play (HOME)
+
+- **Build** (KNOB 1): how much of the sound is in while it rests. At 0 it is a bare drone. At 100 everything is in.
+  A climb starts from here and comes back to here.
+- **Arc** (KNOB 2): climbs that come by themselves. Off: the sound climbs only when you press REC. Short, Medium
+  or Long: how long the calm and the climb last.
+- **Tempo** (KNOB 3): 50 to 140 beats a minute.
+- **Vary** (KNOB 4): how much one pass through the loop differs from the pass before it. At 0 every pass is the
+  same.
+
+### Chords (EDIT)
+
+- **Key** (KNOB 1): the key's root. No mood changes it.
+- **Scale** (KNOB 2): the scale. ALGORITHM sets it too.
+- **The loop** (KNOB 3): one of thirteen loops, shown as the chords they are in your key. The last step is the loop
+  you entered yourself.
+- **Bars** (KNOB 4): how many bars each chord lasts: 1, 2, 4 or 8.
+
+### Bass (ARP)
+
+- **Sound** (KNOB 1): the instrument that plays the bass. Section 5 lists them.
+- **Level** (KNOB 2): how loud it is. The growl follows it.
+- **Pulse** (KNOB 3): how hard the bass throbs in time. At 0 it is steady.
+- **Chorus** (KNOB 4): the bass's own chorus. In most moods it starts at 0.
+
+### Pad (SEQ)
+
+- **Sound** (KNOB 1): the instrument that plays the pad.
+- **Level** (KNOB 2): how loud it is.
+- **Tone** (KNOB 3): how open the pad's filter is at calm. Low is dark, high is brighter.
+- **Chorus** (KNOB 4): the pad's own chorus. Up to 50 more and more of it comes in, as in a Juno. From there to
+  100 it goes deeper and faster, and near 100 the pitch starts to sway. At 0 there is none. A bright sound shows it more than a dark one, so turn Tone up to hear more of it. The
+  other layers' choruses work the same way.
+
+### Top (ENV)
+
+- **Sound** (KNOB 1): the instrument that plays the top.
+- **Level** (KNOB 2): how loud it is.
+- **Tone** (KNOB 3): how bright the top is. At 50 it is as the mood has it. Turn it down if something sounds shrill.
+- **Chorus** (KNOB 4): the top's own chorus.
+
+### Lead (LFO)
+
+- **Sound** (KNOB 1): the instrument that plays the lead.
+- **Level** (KNOB 2): how loud it is.
+- **Tone** (KNOB 3): how bright the lead is.
+- **Chorus** (KNOB 4): the lead's own chorus.
+
+OCT− and OCT+ set the lead's octave on every page.
+
+### Space (FX)
+
+- **Echo** (KNOB 1): the level of the echo.
+- **Time** (KNOB 2): the time between repeats, as a note value at the tempo: 1/8, 1/8., 1/4, 1/4. or 1/2.
+- **Repeats** (KNOB 3): how many times the echo repeats before it has died away.
+- **Reverb** (KNOB 4): the level of the reverb.
+
+### Setup (GLO)
+
+- **Tune** (KNOB 1): the tuning, 50 cents down to 50 cents up.
+- **Lights** (KNOB 2): On lights the keys of the scale and makes the unlit buttons glow. Keys lights the keys only.
+  Off lights neither.
+- **CPU**, the third row, shows the audio load in percent. No knob sets it.
 
 ---
 
@@ -240,7 +300,7 @@ MIDI comes in over USB and the TRS jack, and goes out over USB.
 
 ## 10. Saving
 
-DIMMA keeps all eight moods in the FM-1's memory, each as you left it, plus your key, your chords and the setup.
+DIMMA keeps all eight moods in the FM-1's memory, each as you left it, plus your key, your own chords and the setup.
 
 - DIMMA saves by itself a few seconds after a change, but only while it rests. Writing to the memory interrupts
   the sound for a moment, so it never saves while it plays. A dot at the top of the screen means there are unsaved

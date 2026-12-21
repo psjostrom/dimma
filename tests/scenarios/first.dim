@@ -1,9 +1,9 @@
-# a first look and listen: it plays from power-on in E minor, the first chord of the loop; the pages
+# a first look and listen: it plays from power-on in E Dorian, the first chord of the loop; the pages
 wav first.wav
 wait 200
 expect playing 1
 expect par4 4
-expect par5 5
+expect par5 1
 expect piece 0
 wait 3000
 shot play.png
@@ -13,7 +13,7 @@ expect chordroot 4
 expect bassnote 40
 wait 6000
 expect slot 1
-expect chordroot 0
+expect chordroot 9
 wait 30000
 expect sixteenths >40
 wavstop
@@ -25,18 +25,18 @@ shot chords.png
 expect view 1
 tap ARP
 wait 100
-shot band.png
+shot bass.png
 expect view 2
 tap SEQ
 wait 100
 expect view 3
-shot mix.png
+shot pad.png
 turn K2 -3
 wait 100
 expect par13 53
 tap ENV
 wait 100
-shot sound.png
+shot top.png
 tap LFO
 wait 100
 shot lead.png

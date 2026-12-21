@@ -79,10 +79,10 @@ code { font-size: .9em; }
 <p class="sub">Dark ambient that climbs and falls, for the M-VAVE FM-1</p>
 <p class="lede">DIMMA plays a loop of chords in your key, in time, and plays the loop a little differently on
 every pass. The sound can climb from a bare drone to a wide peak and fall away again. There are no drums. Listen to
-it as it is, play a lead on the keys, or play guitar over it.</p>
+it as it is, or play along on the keys or any other instrument.</p>
 <div class="shots">
   <img src="img/screen-play.png" width="240" height="240" alt="DIMMA's screen: the Play page, four knobs with large names and values, the chord at the top right">
-  <img src="img/screen-chords.png" width="240" height="240" alt="DIMMA's screen: the Chords page, the key, the scale and the loop Em C G D">
+  <img src="img/screen-chords.png" width="240" height="240" alt="DIMMA's screen: the Chords page, the key, the scale and the loop Em A Bm">
   <img src="img/screen-climb.png" width="240" height="240" alt="DIMMA's screen: during a climb, the build bar filling in orange">
 </div>
 <nav class="ways" aria-label="Get DIMMA">
@@ -95,14 +95,14 @@ it as it is, play a lead on the keys, or play guitar over it.</p>
 
 <h2>What it does</h2>
 <ul class="layers">
-  <li>The <b>chords</b> are a loop you choose: one of twelve, or one to four chords you enter on the keys. The screen shows the chord playing and how far through it the loop is.</li>
-  <li>The <b>band</b> is a bass, a pad, a top and a lead. Each has two or three instruments of the same dark family: a sub, a pulsing bass, detuned saws; a saw pad, a hollow one, strings; a shimmer or an arpeggio. A mood picks a band, and you can swap any of them.</li>
+  <li>The <b>chords</b> are a loop you choose: one of thirteen, or one to four chords you enter on the keys. The screen shows the chord playing and how far through it the loop is.</li>
+  <li>The <b>band</b> is a bass, a pad, a top and a lead. Each has three to five instruments of the same dark family: a sub, a pulsing bass, detuned saws, a plucked bass; a saw pad, a hollow one, strings, an organ, a choir; a shimmer, an arpeggio or bells; a saw, a bowed, a whistled or a brass lead. A mood picks a band, and you can swap any of them.</li>
   <li>The <b>tempo</b> is in the bass and the top: a bass that pulses in time and an arpeggio of the chord, so a delay pedal can lock to it.</li>
   <li>The <b>climb</b> takes the sound from calm to a peak and back, on the loop's boundaries. It gets brighter, higher and denser. REC starts one. Arc makes them come by themselves.</li>
   <li>The <b>lead</b> is yours, on the white keys, in your scale. Press SEL and DIMMA plays alone: the lead plays phrases of its own and answers yours.</li>
 </ul>
 <p>Set the key with HOME and a key, the scale with ALGORITHM, and the mood with PRESETS. Each of the eight moods
-remembers how you left it, and none of them changes your key or your chords.</p>
+has its own band, scale and chords and remembers how you left it. None of them changes your key.</p>
 <p class="small">To go back to the official firmware, use "Back to the stock firmware" in the installer, or
 M-VAVE's own updater, M-UPGRADE, from <a href="https://www.m-vave.com/download">m-vave.com/download</a>.
 M-VAVE and FM-1 are trademarks of their owners. DIMMA is not affiliated with M-VAVE.</p>

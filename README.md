@@ -3,8 +3,8 @@
 DIMMA turns the M-VAVE FM-1 into dark ambient that plays by itself. It plays a loop of chords in your key, in time,
 and plays the loop a little differently on every pass. The sound can climb from a bare drone to a wide peak and fall
 away again. There are no drums. Press SEL and it plays alone: it fills the middle, and a lead voice plays phrases
-and answers yours. Without SEL, DIMMA stays low and dark at calm and leaves the middle free, for the keys or for a
-guitar.
+and answers yours. Without SEL, DIMMA stays low and dark at calm and leaves the middle free, for the keys or any
+other instrument.
 
 ![The Play page: the four knobs, large](docs/img/screen-play.png) ![The Chords page: the loop Em C G D](docs/img/screen-chords.png) ![During a climb](docs/img/screen-climb.png)
 
@@ -27,9 +27,9 @@ replaces that project.
 | HOME held + a key | The key's root |
 | EDIT held + white keys | A loop of your own, one to four chords |
 | ALGORITHM | The scale: Major, Dorian, Phrygian, Lydian, Mixolydian, Minor, pentatonic major or minor |
-| PRESETS | The mood (eight of them), each with its own band of instruments. The key and the chords stay as you set them |
+| PRESETS | The mood (eight of them), each with its own band of instruments, scale and chords. The key stays as you set it |
 | PLAY · REC · SEL | Play / rest · a climb, now · alone on / off |
-| HOME · EDIT · ARP · SEQ · ENV · LFO · FX · GLO | The pages: Play, Chords, Band, Mix, Sound, Lead, Space, Setup. KNOB 1–4 set their values |
+| HOME · EDIT · ARP · SEQ · ENV · LFO · FX · GLO | The pages: Play, Chords, Bass, Pad, Top, Lead, Space, Setup. KNOB 1–4 set their values |
 | SELECT | The previous or next page |
 | OCT− / OCT+ | The lead's octave |
 | SAVE | Saves; held, puts the mood back to its recipe |

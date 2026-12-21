@@ -23,7 +23,7 @@
 enum { OBJ_PROJ, OBJ_PANEL, OBJ_NOBJ };
 #define APP_STORE_MAP {0xFC000u, 0xDC000u}
 #define PROJ_MAGIC 0x314D4944u           /* "DIM1": another firmware's project (AMB-1's "ENO1") gives the defaults */
-#define PROJ_FORMAT 7u
+#define PROJ_FORMAT 13u
 #define NPIECES EN_NPIECES
 
 typedef struct {

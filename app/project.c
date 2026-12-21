@@ -5,7 +5,7 @@
  * Part of the unity build, after app.h.
  *
  * The moods (their recipes are the engine's, en_piece): each keeps its own settings as you leave it. The player's
- * parameters (the key, the chords, the setup: en_param_global) are kept once and no mood changes them. */
+ * parameters (the key's root, their own chords, the setup: en_param_global) are kept once and no mood changes them. */
 project_t proj;
 
 const char *piece_name(int i) { return en_piece_name(i); }

@@ -33,9 +33,10 @@ static const en_param_t PARAMS[P_NPARAMS] = {
     {"Tune", -50, 50, 0}, {"Alone", 0, 1, 0}, {"Chord 1", 0, 7, 1}, {"Chord 2", 0, 7, 6}, {"Chord 3", 0, 7, 0},
     {"Chord 4", 0, 7, 0},
     {"Size", 0, 100, 88}, {"Swell", 0, 100, 85}, {"Colour", 0, 1, 1}, {"Rate", 0, 1, 0}, {"Tremolo", 0, 100, 0},
+    {"Pad chorus", 0, 100, 50}, {"Top chorus", 0, 100, 50}, {"Lead chorus", 0, 100, 35}, {"Bass chorus", 0, 100, 0}, {"Top tone", 0, 100, 50},
 };
 const en_param_t *en_param_info(int i) { return (i >= 0 && i < P_NPARAMS) ? &PARAMS[i] : &PARAMS[0]; }
-int en_param_global(int i) { return (i >= P_ROOT && i <= P_BARS) || i == P_LOCT || (i >= P_TUNE && i <= P_C4); }
+int en_param_global(int i) { return i == P_ROOT || i == P_LOCT || (i >= P_TUNE && i <= P_C4); }
 
 /* the ready-made loops, as scale degrees: in a minor key, 5 is VI and 6 is VII */
 static const struct {
@@ -44,6 +45,7 @@ static const struct {
     {1, {0}},          {2, {0, 5}},       {2, {0, 6}},       {2, {0, 3}},
     {4, {0, 5, 2, 6}}, {4, {0, 2, 6, 3}}, {4, {0, 3, 5, 4}}, {4, {5, 6, 0, 0}},
     {4, {0, 6, 5, 6}}, {4, {0, 4, 5, 3}}, {4, {5, 3, 0, 4}}, {3, {0, 3, 4}},
+    {4, {0, 3, 5, 3}},
 };
 int en_loop_slots(const int16_t *p, uint8_t *deg)
 {
@@ -62,30 +64,30 @@ int en_loop_slots(const int16_t *p, uint8_t *deg)
 }
 
 /* the moods: eight recipes for everything but the player's parameters (en_param_global: those columns are not
- * read). The band is the bass, the pad, the top and the lead (VB_, VP_, VT_, VL_). Colour: 0 the chord's three notes,
- * 1 its seventh too. Rate: the pulse, 0 in quarters, 1 in eighths. */
-/*              Bld Arc Tem Var  Key Scl Lop Bar  Band                                   Bas Pad Top Lea
- *              War Gro Pul  Gli Ton Oct  Ech ET Rep Rev  Tun Aln C1 C2 C3 C4  Siz Swe Col Rat Tre */
+ * read). Each has its own scale, loop and band: the bass, the pad, the top and the lead (VB_, VP_, VT_, VL_). Colour:
+ * 0 the chord's three notes, 1 its seventh too. Rate: the pulse, 0 in quarters, 1 in eighths. */
+/*              Bld Arc Tem Var  Key Scale Lop Bar  Band                                   Bas Pad Top Lea
+ *              War Gro Pul  Gli Ton Oct  Ech ET Rep Rev  Tun Aln C1 C2 C3 C4  Siz Swe Col Rat Tre  Chorus: pad, top, lead, bass  TTone */
 static const struct {
     const char *name;
     int16_t v[P_NPARAMS];
 } PIECES[EN_NPIECES] = {
-    {"Hollow", {25, 0, 60, 60,  0, 0, 0, 0,  VB_SUB, VP_SAW, VT_SHIMMER, VL_SAW,  52, 56, 46, 73,
-                40, 10, 15,  45, 40, 0,  35, 3, 45, 75,  0, 0, 0, 0, 0, 0,  88, 85, 1, 0, 0}},
-    {"Halo",   {35, 0, 66, 60,  0, 0, 0, 0,  VB_SUB, VP_STRINGS, VT_SHIMMER, VL_WHISTLE,  46, 56, 64, 77,
-                60, 5, 10,  35, 55, 0,  45, 2, 50, 80,  0, 0, 0, 0, 0, 0,  90, 70, 1, 0, 25}},
-    {"Rise",   {20, 2, 76, 60,  0, 0, 0, 0,  VB_PULSE, VP_SAW, VT_ARP, VL_SAW,  52, 56, 54, 77,
-                45, 35, 55,  30, 50, 0,  40, 1, 45, 70,  0, 0, 0, 0, 0, 0,  82, 45, 0, 1, 80}},
-    {"Summit", {15, 3, 68, 60,  0, 0, 0, 0,  VB_REESE, VP_STRINGS, VT_SHIMMER, VL_BOWED,  56, 56, 58, 80,
-                40, 55, 30,  35, 50, 0,  40, 3, 50, 75,  0, 0, 0, 0, 0, 0,  88, 55, 0, 1, 100}},
-    {"March",  {40, 1, 92, 60,  0, 0, 0, 0,  VB_PULSE, VP_HOLLOW, VT_ARP, VL_BOWED,  54, 56, 50, 73,
-                50, 40, 65,  20, 55, 0,  45, 1, 50, 60,  0, 0, 0, 0, 0, 0,  75, 30, 0, 1, 60}},
-    {"Ember",  {35, 0, 56, 60,  0, 0, 0, 0,  VB_REESE, VP_HOLLOW, VT_SHIMMER, VL_WHISTLE,  56, 56, 26, 69,
-                25, 70, 35,  60, 30, 0,  30, 3, 40, 65,  0, 0, 0, 0, 0, 0,  85, 70, 0, 0, 0}},
-    {"Abyss",  {30, 3, 50, 60,  0, 0, 0, 0,  VB_SUB, VP_SAW, VT_SHIMMER, VL_BOWED,  64, 56, 0, 65,
-                15, 85, 50,  70, 25, 0,  25, 4, 35, 70,  0, 0, 0, 0, 0, 0,  92, 80, 0, 0, 0}},
-    {"Static", {45, 2, 62, 60,  0, 0, 0, 0,  VB_PULSE, VP_HOLLOW, VT_ARP, VL_SAW,  52, 56, 44, 69,
-                30, 60, 40,  50, 35, 0,  50, 1, 60, 65,  0, 0, 0, 0, 0, 0,  85, 50, 0, 1, 90}},
+    {"Hollow", {25, 0, 60, 60,  0, MODE_DORIAN, 11, 1,  VB_SUB, VP_HOLLOW, VT_SHIMMER, VL_SAW,  52, 56, 46, 73,
+                40, 11, 15,  45, 40, 0,  35, 3, 45, 75,  0, 0, 0, 0, 0, 0,  88, 85, 1, 0, 0,  50, 50, 35, 0,  50}},
+    {"Halo",   {35, 0, 66, 60,  0, MODE_IONIAN, 12, 1,  VB_SUB, VP_CHOIR, VT_SHIMMER, VL_WHISTLE,  46, 60, 56, 77,
+                55, 7, 10,  35, 55, 0,  45, 2, 50, 80,  0, 0, 0, 0, 0, 0,  90, 70, 1, 0, 25,  70, 70, 55, 0,  50}},
+    {"Rise",   {20, 2, 76, 60,  0, MODE_AEOLIAN, 4, 1,  VB_PULSE, VP_SAW, VT_ARP, VL_SAW,  52, 56, 54, 77,
+                45, 38, 55,  30, 50, 0,  40, 1, 45, 70,  0, 0, 0, 0, 0, 0,  82, 45, 0, 1, 80,  40, 40, 25, 0,  50}},
+    {"Summit", {15, 3, 68, 60,  0, MODE_AEOLIAN, 7, 1,  VB_REESE, VP_STRINGS, VT_SHIMMER, VL_BOWED,  56, 56, 58, 80,
+                40, 51, 30,  35, 50, 0,  40, 3, 50, 75,  0, 0, 0, 0, 0, 0,  88, 55, 0, 1, 100,  45, 45, 30, 0,  50}},
+    {"March",  {40, 1, 92, 60,  0, MODE_AEOLIAN, 8, 1,  VB_PLUCK, VP_HOLLOW, VT_ARP, VL_BRASS,  58, 54, 48, 72,
+                50, 30, 65,  20, 55, 0,  45, 1, 50, 60,  0, 0, 0, 0, 0, 0,  75, 30, 0, 1, 60,  40, 40, 25, 0,  50}},
+    {"Ember",  {35, 0, 56, 60,  0, MODE_AEOLIAN, 9, 1,  VB_REESE, VP_ORGAN, VT_BELLS, VL_WHISTLE,  54, 58, 50, 69,
+                35, 50, 25,  60, 30, 0,  35, 3, 45, 70,  0, 0, 0, 0, 0, 0,  85, 70, 1, 0, 0,  65, 65, 50, 0,  50}},
+    {"Abyss",  {30, 3, 50, 60,  0, MODE_AEOLIAN, 1, 2,  VB_SUB, VP_CHOIR, VT_BELLS, VL_BOWED,  64, 46, 36, 65,
+                15, 57, 40,  70, 25, 0,  30, 4, 40, 75,  0, 0, 0, 0, 0, 0,  92, 80, 0, 0, 0,  55, 55, 40, 0,  50}},
+    {"Static", {45, 2, 62, 60,  0, MODE_DORIAN, 5, 0,  VB_PLUCK, VP_ORGAN, VT_BELLS, VL_BRASS,  54, 56, 52, 70,
+                30, 55, 50,  50, 40, 0,  50, 1, 60, 65,  0, 0, 0, 0, 0, 0,  85, 50, 0, 1, 90,  50, 50, 35, 60,  50}},
 };
 
 const char *en_piece_name(int i) { return PIECES[(unsigned)i < EN_NPIECES ? i : 0].name; }
@@ -121,10 +123,10 @@ static char *itoa_s(int v, char *b)
     return b;
 }
 
-static const char *const VBASS_NAME[EN_NVBASS] = {"Sub", "Pulse", "Reese"};
-static const char *const VPAD_NAME[EN_NVPAD] = {"Saw", "Hollow", "Strings"};
-static const char *const VTOP_NAME[EN_NVTOP] = {"Shimmer", "Arp"};
-static const char *const VLEAD_NAME[EN_NVLEAD] = {"Saw", "Bowed", "Whistle"};
+static const char *const VBASS_NAME[EN_NVBASS] = {"Sub", "Pulse", "Reese", "Pluck"};
+static const char *const VPAD_NAME[EN_NVPAD] = {"Saw", "Hollow", "Strings", "Organ", "Choir"};
+static const char *const VTOP_NAME[EN_NVTOP] = {"Shimmer", "Arp", "Bells"};
+static const char *const VLEAD_NAME[EN_NVLEAD] = {"Saw", "Bowed", "Whistle", "Brass"};
 void en_param_text(int i, int v, char *b)
 {
     const char *s = 0;
@@ -352,6 +354,13 @@ static inline float svf_lp(svf_t *s, const float *c, float x)
     s->b = fm_flush(2.0f * v2 - s->b);
     return v2;
 }
+static inline float svf_bp(svf_t *s, const float *c, float x)   /* the band-pass: 1 at its centre */
+{
+    float v3 = x - s->b, v1 = c[0] * s->a + c[1] * v3, v2 = s->b + c[1] * s->a + c[2] * v3;
+    s->a = fm_flush(2.0f * v1 - s->a);
+    s->b = fm_flush(2.0f * v2 - s->b);
+    return c[3] * v1;
+}
 static inline float blep_saw(float t, float dt)
 {
     float y = 2.0f * t - 1.0f;
@@ -472,13 +481,18 @@ static void plate_init(void)
 /* ----------------------------------------------------- echo: on the tempo --- */
 /* Two lines of one length, a note value at the tempo. The input goes into the left line. The left line's output
  * goes into the right line, and the right's back into the left, so the repeats fall left, right, left, each one
- * note value after the last, each a little darker and thinner. The lines run at a quarter rate (11 kHz, 16-bit). */
+ * note value after the last, each a little darker and thinner. The lines run at a quarter rate (11 kHz, 16-bit).
+ * At that rate a tone over 5.5 kHz going in folds down, and a tone at f coming out has a mirror at 11 kHz - f: a
+ * low-pass at ECHO_CUT before the lines and two after them keep both out. */
+#define ECHO_CUT 3500.0f
 #define ECHO_N 31000                             /* 2.8 s at 11.025 kHz: a half note at 50 bpm */
 #define ECHO_SR 11025.0f
 static int16_t echo_a[ECHO_N] EN_POOL, echo_b[ECHO_N] EN_POOL;
 static int echo_w, echo_ph;
 static float echo_acc, echo_len, echo_len_t, echo_fb;
 static float ea_lp, ea_hp, eb_lp, eb_hp, ea_p, ea_c, eb_p, eb_c;
+static svf_t echo_in, echo_ol[2], echo_or[2];
+static float echo_c[4];
 
 static inline float echo_read(const int16_t *b, float d)   /* d quarter-rate samples ago */
 {
@@ -517,7 +531,7 @@ static void echo_time(void)
 
 static inline void echo(float in, float *el, float *er)
 {
-    echo_acc += in;
+    echo_acc += svf_lp(&echo_in, echo_c, in);
     if (++echo_ph >= 4) {
         float a, b;
         echo_ph = 0;
@@ -540,8 +554,8 @@ static inline void echo(float in, float *el, float *er)
     }
     {
         float f = (float)echo_ph * 0.25f;
-        *el = ea_p + (ea_c - ea_p) * f;
-        *er = eb_p + (eb_c - eb_p) * f;
+        *el = svf_lp(&echo_ol[1], echo_c, svf_lp(&echo_ol[0], echo_c, ea_p + (ea_c - ea_p) * f));
+        *er = svf_lp(&echo_or[1], echo_c, svf_lp(&echo_or[0], echo_c, eb_p + (eb_c - eb_p) * f));
     }
 }
 
@@ -575,6 +589,9 @@ static svf_t pad_fl, pad_fr, pad_fl2, pad_fr2;    /* two stages a side: 24 dB an
 static float pad_c[4], pad_g, pad_gs;            /* pad_gs follows pad_g a sample at a time: no steps in the swell */
 static float pad_up;                             /* the octave saw's level: the climb brings it in */
 static float ens_slow, ens_fast;                 /* the strings' ensemble: two wobbles, turns */
+static svf_t ch_f[2][2];                         /* the choir's two formants, a side each */
+static float ch_c[3][4];                         /* the formants' coefficients, and the low-pass's after them */
+static float ch_lvl = 1.0f;                      /* less while the vowel is closed: the formants pass what a low-pass stops */
 
 static struct {
     float ph[4], f;                             /* the sine, its octave, two saws */
@@ -582,6 +599,8 @@ static struct {
     int note;
 } bass;
 static float bass_g, bass_drive, bass_c[4];
+static float bass_mul = 1.0f;                    /* Pluck: 1 on the root, 2 on its octave */
+static float bass_pl;                            /* Pluck: the pulse smoothed again, the saw's gain and its low-pass's opening */
 
 static struct {
     float ph[4], f;
@@ -600,10 +619,45 @@ static struct {                                 /* the arpeggio: one plucked saw
     svf_t fl;
     int step, pan, pat;
 } arp;
+static float ttone;                              /* the top's tone: -1 dark, 0 as it is, 1 bright */
 static float arp_c[4], arp_g, arp_dec = 0.9999f;
+
+#define EN_NBELL 4
+static struct {                                 /* the bells: a triangle on the note and one on its twelfth */
+    float p, p3, f, env, env3, e;
+} bell[EN_NBELL];
+static svf_t bell_fl, bell_fr;
+static float bell_c[4], bell_g, bell_g3, bell_dec = 0.9999f, bell_dec3 = 0.999f;
+static int bell_next, bell_last, bell_up, bell_again;   /* the walk: its note, which way it goes, struck twice */
+
+#define CH_N 512
+enum { CH_PAD, CH_TOP, CH_LEAD, CH_BASS, CH_UNITS };
+typedef struct {                                /* a chorus: its delay, its triangle in turns, its amount */
+    float buf[CH_N], lp, hp[2], ph, amt, sw;
+    uint32_t w;
+    int empty;                                  /* at amount 0 it does not run: its delay was emptied once */
+} chorus_t;
+static chorus_t cho[CH_UNITS];
 /* The whole mix's level. The layers get louder as the build rises, by about 10 dB, and out_lvl takes that back: the
  * mix keeps its power over the lower half of the build and gains 2 dB over the upper half. */
 static float out_lvl = 1.0f;
+/* The output. A soft clip bent from the start (tanh) colours a dense chord with overtones and mixing tones long
+ * before full scale, and they sound rough. So out_clip is straight up to 0.7 and bends only over it, and the limiter
+ * before it keeps the mix under 0.65: over that it turns the whole mix down within about 1.5 ms and lets it back up
+ * over about a third of a second. MASTER's gain comes before the limiter: over about 70 % it makes the mix denser,
+ * not rougher. */
+#define LIM_T 0.65f
+#define KNEE 0.7f
+static float lim_g = 1.0f;
+static inline float out_clip(float x)
+{
+    const float a = fm_fabsf(x);
+    float y;
+    if (a <= KNEE)
+        return x;
+    y = KNEE + (1.0f - KNEE) * fm_tanhf((a - KNEE) * (1.0f / (1.0f - KNEE)));
+    return x < 0.0f ? -y : y;
+}
 
 
 static float thr_env, thr_g = 1.0f, thr_decay = 0.9995f, thr_depth;   /* the pulse: a gain on the low layers */
@@ -637,8 +691,10 @@ static void scale_set(void) { nsteps = en_scale(pool, steps); }
  *             shared. One a pass, two from Vary 70. A loop of one chord gives way every other pass at most.
  *   VY_REST   At calm, a pass plays without the bass. With the arpeggio on top, it may play without the pad instead:
  *             the top never rests, or only the low layers would be left.
- *   VY_PART   At calm, a pass plays the loop moved to other chords of the scale. The loop comes back after it. */
-enum { VY_MOVES = 0, VY_TINT = 10, VY_SUB = 20, VY_REST = 30, VY_PART = 40 };
+ *   VY_PART   At calm, a pass plays the loop moved to other chords of the scale. The loop comes back after it.
+ *   VY_BORROW The lead's own phrases and the bells play a note from a neighbouring scale now and then (en_borrow).
+ * The bells also repeat a note from VY_MOVES and strike a scale note beside the chord's from VY_TINT. */
+enum { VY_MOVES = 0, VY_TINT = 10, VY_SUB = 20, VY_REST = 30, VY_PART = 40, VY_BORROW = 40 };
 enum { TINT_NONE, TINT_SEVENTH, TINT_NINTH, TINT_SUS };
 static int tint, reg;                           /* this chord's tint, and the pad's range in semitones over its lowest */
 static int subs;                                /* the substitutes played in this pass */
@@ -847,6 +903,96 @@ static void arp_tick(uint32_t step)
     arp.env = arp.fenv = 1.0f;
     arp.pan ^= 1;
 }
+
+static int clear_of(const int *pad4, int note)   /* no note of the pad is a semitone from note, in any octave */
+{
+    int i;
+    for (i = 0; i < EN_NPAD; i++) {
+        const int d = ((pad4[i] - note) % 12 + 12) % 12;
+        if (d == 1 || d == 11)
+            return 0;
+    }
+    return 1;
+}
+int en_borrow(uint32_t pool, int root, const int *pad4, int note, int up)
+{
+    int sharp = -1, flat = -1, r, k;
+    for (r = 0; r < 12; r++) {                   /* the scale as a row of fifths: the note past each end of it */
+        if (!(pool >> r & 1u))
+            continue;
+        if (!(pool >> (r + 7) % 12 & 1u))
+            sharp = (r + 7) % 12;
+        if (!(pool >> (r + 5) % 12 & 1u))
+            flat = (r + 5) % 12;
+    }
+    for (k = 0; k < 2; k++) {
+        const int c = note + ((k == 0) == (up != 0) ? 1 : -1), rel = ((c - root) % 12 + 12) % 12;
+        if (rel != sharp && rel != flat)
+            continue;
+        if ((rel == 3 && (pool >> 4 & 1u)) || (rel == 4 && (pool >> 3 & 1u)))
+            continue;
+        if (clear_of(pad4, c))
+            return c;
+    }
+    return note;
+}
+
+int en_bell_next(const int *pad4, int last, int *up, int skip)
+{
+    int nt[8], n = 0, x, i, at = 0, to;
+    for (x = 57; x <= 72; x++)
+        for (i = 0; i < EN_NPAD; i++)
+            if ((pad4[i] - x) % 12 == 0) {
+                nt[n++] = x;
+                break;
+            }
+    if (n < 2)
+        return n ? nt[0] : 0;
+    while (at < n - 1 && nt[at] < last)          /* where the walk is: the first note not under the last one struck */
+        at++;
+    to = at + (*up ? skip : -skip);
+    if (to >= n) {
+        to = nt[n - 1] == last ? n - 2 : n - 1;
+        *up = 0;
+    } else if (to < 0) {
+        to = nt[0] == last ? 1 : 0;
+        *up = 1;
+    }
+    return nt[to];
+}
+
+/* A bell is struck, and the one struck longest ago gives way. The bells walk through the chord's notes (a bell's
+ * first moment has its twelfth, three times its note, so they stop at C5). Vary makes the walk skip a note, turn
+ * early, rest, or strike a note twice (never three times). It also makes a bell strike the scale's note beside its
+ * own, or a borrowed one, where no note of the pad is a semitone from it. */
+static void bell_tick(uint32_t step)
+{
+    int nt[EN_NPAD], i, note;
+    if (step && chance(0.25f, VY_MOVES))
+        return;
+    for (i = 0; i < EN_NPAD; i++)
+        nt[i] = pad[i].note;
+    if (bell_last && !bell_again && chance(0.2f, VY_MOVES)) {
+        bell_again = 1;
+    } else {
+        if (chance(0.35f, VY_MOVES))
+            bell_up = !bell_up;
+        bell_last = en_bell_next(nt, bell_last, &bell_up, chance(0.4f, VY_MOVES) ? 2 : 1);
+        bell_again = 0;
+    }
+    note = bell_last;
+    if (chance(0.25f, VY_TINT)) {
+        const int x = scale_next(note, irand(2) ? 1 : -1);
+        if (clear_of(nt, x))
+            note = x;
+    } else if (chance(0.3f, VY_BORROW)) {
+        note = en_borrow(pool, par[P_ROOT], nt, note, irand(2));
+    }
+    bell[bell_next].f = mtof((float)note);
+    bell[bell_next].env = bell[bell_next].env3 = 1.0f;
+    bell_next = (bell_next + 1) % EN_NBELL;
+}
+
 
 static void loop_set(void)
 {
@@ -1090,6 +1236,12 @@ static void lead_tick(uint32_t s)
     while (lq_i < lq_n && lq[lq_i].at <= s) {
         if (lq[lq_i].at == s && !nheld) {
             int note = li_note(lq[lq_i].li);
+            if ((s & 3u) && lq_i + 1 < lq_n && chance(0.3f, VY_BORROW)) {   /* between the beats, not its last note */
+                int nt[EN_NPAD], i;
+                for (i = 0; i < EN_NPAD; i++)
+                    nt[i] = pad[i].note;
+                note = en_borrow(pool, par[P_ROOT], nt, note, irand(2));
+            }
             if (build > 0.6f && note + 12 <= 84)
                 note += 12;                      /* near the peak it plays an octave up */
             lead_sound(note, 84, 1);
@@ -1227,12 +1379,16 @@ static void tick(void)                          /* a sixteenth begins */
     sixteenth = s + 1u;
     if ((s & 15u) == 0u)
         bar(s);
-    if ((s & pulse_mask()) == 0u || filled(s, pulse_mask() + 1u))
+    if ((s & pulse_mask()) == 0u || filled(s, pulse_mask() + 1u)) {
         thr_env = 1.0f;                          /* the pulse */
+        bass_mul = (s & 15u) == 0u || bass_mul > 1.5f ? 1.0f : 2.0f;   /* Pluck: the root on the bar, then in turn */
+    }
     if (en_playing && par[P_VARY])
         bass_move(s & 15u);
     if (v_cur[2] == VT_ARP && en_playing && ((s & 1u) == 0u || filled(s, 2u)))
         arp_tick(s & 15u);                       /* the arpeggio: eighths */
+    if (v_cur[2] == VT_BELLS && en_playing && ((s & 7u) == 0u || ((s & 7u) == 4u && dense > 0.5f)))
+        bell_tick(s & 15u);                      /* the bells: half notes, quarters in the upper half of the build */
     lead_tick(s);
     en_bars = sixteenth;
 }
@@ -1311,13 +1467,16 @@ static void quiet(void)
 void en_init(void)
 {
     static const uint8_t PAD0[EN_NPAD] = {52, 55, 59, 64};
-    int i;
+    int i, k;
     for (i = 0; i <= SN; i++)
         sint[i] = fm_sinf((float)i * (FM_TWO_PI / (float)SN));
     plate_init();
     echo_w = echo_ph = 0;
     echo_len = echo_acc = 0.0f;
     ea_lp = ea_hp = eb_lp = eb_hp = ea_p = ea_c = eb_p = eb_c = 0.0f;
+    echo_in.a = echo_in.b = 0.0f;
+    echo_ol[0] = echo_ol[1] = echo_or[0] = echo_or[1] = echo_in;
+    svf_coefs(echo_c, ECHO_CUT, 1.414f);
     q_r = q_w = 0;
     en_playing = en_ext = 0;
     nsteps = 0;
@@ -1360,7 +1519,26 @@ void en_init(void)
     lead.ph[0] = lead.ph[1] = 0.0f;
     lead.f = lead.ft = 64.0f;
     pad_fl.a = pad_fl.b = pad_fr.a = pad_fr.b = 0.0f;
-    pad_fl2 = pad_fr2 = gr_fl = gr_fr = lead.fl = bass.fl = arp.fl = pad_fl;
+    pad_fl2 = pad_fr2 = gr_fl = gr_fr = lead.fl = bass.fl = arp.fl = bell_fl = bell_fr = pad_fl;
+    ch_f[0][0] = ch_f[0][1] = ch_f[1][0] = ch_f[1][1] = pad_fl;
+    for (i = 0; i < EN_NBELL; i++) {
+        bell[i].p = bell[i].p3 = bell[i].env = bell[i].env3 = bell[i].e = 0.0f;
+        bell[i].f = 220.0f;
+    }
+    bell_next = bell_last = bell_again = 0;
+    bell_up = 1;
+    lim_g = 1.0f;
+    for (k = 0; k < CH_UNITS; k++) {
+        for (i = 0; i < CH_N; i++)
+            cho[k].buf[i] = 0.0f;
+        cho[k].lp = cho[k].hp[0] = cho[k].hp[1] = cho[k].amt = 0.0f;
+        cho[k].sw = EN_SR * 0.00184f;
+        cho[k].ph = (float)k * (1.0f / CH_UNITS);     /* they do not move together */
+        cho[k].w = 0;
+        cho[k].empty = 1;
+    }
+    bass_mul = 1.0f;
+    bass_pl = 0.0f;
     for (i = 0; i < P_NPARAMS; i++)
         apply(i, PARAMS[i].def);
     for (i = 0; i < 4; i++) {
@@ -1489,14 +1667,29 @@ static float mixl[BLK], mixr[BLK], rsend[BLK], esend[BLK], thr[BLK], trm[BLK];
 
 static inline float wrap1(float x) { return x - (float)(int)x; }   /* x >= 0 */
 
+/* each pad's level, so that they are as loud as each other. The Strings pass one low-pass stage. */
+static const float PAD_LVL[EN_NVPAD] = {1.0f, 1.0f, 0.8f, 0.63f, 2.0f};
+
+static inline float organ(float p, float g2, float g3)   /* a sine at phase p, its octave and its twelfth */
+{
+    float q = p + p, r = q + p;
+    if (q >= 1.0f)
+        q -= 1.0f;
+    r -= (float)(int)r;
+    return sine01(p) + g2 * sine01(q) + g3 * sine01(r);
+}
+
 /* The pad: four notes, two oscillators a note, a side each, then the low-pass. Saw: saws a few cents apart. Hollow:
  * pulses whose width drifts. Strings: saws that an ensemble of a slow and a fast wobble detunes, an octave saw over
- * them, and a gentler low-pass. pad_up is the octave saw that a climb brings in. */
+ * them, and a gentler low-pass. Organ: sines with their octave and twelfth. Choir: the Strings' saws through two
+ * formants in place of the low-pass. pad_up is the octave saw that a climb brings in. */
 static void render_pad(uint32_t n)
 {
     static const float PL[EN_NPAD] = {0.85f, 0.35f, 0.7f, 0.45f};
     const int v = v_cur[1];
-    const float up = pad_up + (v == VP_STRINGS ? 0.3f : 0.0f);
+    /* the octave saw: the Strings have some of it always, and it is what the climb brightens the Organ with */
+    const float up = v == VP_ORGAN ? 0.15f + 1.5f * pad_up : pad_up + (v == VP_STRINGS ? 0.3f : 0.0f);
+    const float lvl = PAD_LVL[v] * (v == VP_CHOIR ? ch_lvl : 1.0f);
     float bl[BLK], br[BLK];
     uint32_t j;
     int i;
@@ -1508,7 +1701,7 @@ static void render_pad(uint32_t n)
         float d0 = pad[i].f * det * (1.0f / EN_SR), d1 = pad[i].f / det * (1.0f / EN_SR);
         float d2 = pad[i].f * (2.0f / EN_SR);
         float p0 = pad[i].ph[0], p1 = pad[i].ph[1], p2 = pad[i].ph[2], gl = PL[i], gr = 1.2f - PL[i];
-        if (v == VP_STRINGS) {
+        if (v == VP_STRINGS || v == VP_CHOIR) {
             float s0 = wrap1(ens_slow + 0.25f * (float)i), f0 = wrap1(ens_fast + 0.37f * (float)i);
             d0 = pad[i].f * (1.0f / EN_SR) * (1.0f + 0.0038f * sine01(s0) + 0.0013f * sine01(f0));
             d1 = pad[i].f * (1.0f / EN_SR) *
@@ -1524,6 +1717,20 @@ static void render_pad(uint32_t n)
                     q1 -= 1.0f;
                 a = 0.6f * (blep_saw(p0, d0) - blep_saw(q0, d0));
                 b = 0.6f * (blep_saw(p1, d1) - blep_saw(q1, d1));
+                bl[j] += gl * a + gr * b * 0.5f;
+                br[j] += gr * b + gl * a * 0.5f;
+                p0 += d0;
+                p1 += d1;
+                if (p0 >= 1.0f)
+                    p0 -= 1.0f;
+                if (p1 >= 1.0f)
+                    p1 -= 1.0f;
+            }
+        } else if (v == VP_ORGAN) {              /* the octave and the twelfth fade out towards 1.4 kHz */
+            const float g2 = 0.5f * fm_clampf((1400.0f - 2.0f * pad[i].f) * (1.0f / 400.0f), 0.0f, 1.0f);
+            const float g3 = 0.3f * fm_clampf((1400.0f - 3.0f * pad[i].f) * (1.0f / 400.0f), 0.0f, 1.0f);
+            for (j = 0; j < n; j++) {
+                float a = organ(p0, g2, g3), b = organ(p1, g2, g3);
                 bl[j] += gl * a + gr * b * 0.5f;
                 br[j] += gr * b + gl * a * 0.5f;
                 p0 += d0;
@@ -1562,33 +1769,36 @@ static void render_pad(uint32_t n)
     for (j = 0; j < n; j++) {
         float g, l, r;
         pad_gs += (pad_g - pad_gs) * 0.004f;
-        g = pad_gs * (1.0f - 0.25f * thr_depth * (1.0f - thr[j])) * (1.0f - pad_trem * trm[j]);
-        l = svf_lp(&pad_fl, pad_c, bl[j]);
-        r = svf_lp(&pad_fr, pad_c, br[j]);
-        if (v != VP_STRINGS) {                   /* the second stage: 24 dB an octave */
-            l = svf_lp(&pad_fl2, pad_c, l);
-            r = svf_lp(&pad_fr2, pad_c, r);
+        g = lvl * pad_gs * (1.0f - 0.25f * thr_depth * (1.0f - thr[j])) * (1.0f - pad_trem * trm[j]);
+        if (v == VP_CHOIR) {                     /* two formants beside each other, then a low-pass over them */
+            l = svf_lp(&pad_fl2, ch_c[2], svf_bp(&ch_f[0][0], ch_c[0], bl[j]) + 0.5f * svf_bp(&ch_f[0][1], ch_c[1], bl[j]));
+            r = svf_lp(&pad_fr2, ch_c[2], svf_bp(&ch_f[1][0], ch_c[0], br[j]) + 0.5f * svf_bp(&ch_f[1][1], ch_c[1], br[j]));
         } else {
-            l *= 0.8f;                           /* one stage passes more: as loud as the others */
-            r *= 0.8f;
+            l = svf_lp(&pad_fl, pad_c, bl[j]);
+            r = svf_lp(&pad_fr, pad_c, br[j]);
+            if (v != VP_STRINGS) {               /* the second stage: 24 dB an octave */
+                l = svf_lp(&pad_fl2, pad_c, l);
+                r = svf_lp(&pad_fr2, pad_c, r);
+            }
         }
         l *= g;
         r *= g;
         mixl[j] += l;
         mixr[j] += r;
-        rsend[j] += 0.35f * (l + r);
     }
 }
 
 static inline float drive(float x) { return x / (1.0f + (x < 0.0f ? -x : x)); }
 
 /* The bass, driven as the build rises. Sub: a sine and its octave. Pulse: the sine and a saw under a low-pass that
- * each pulse opens. Reese: the sine and two detuned saws an octave up, low-passed. */
+ * each pulse opens. Reese: the sine and two detuned saws an octave up, low-passed. Pluck: the sine, and a saw that
+ * each pulse plucks, on the root and on its octave in turn. */
 static void render_bass(uint32_t n)
 {
     const int v = v_cur[0];
     float d = bass.f * (1.0f / EN_SR), p0 = bass.ph[0], p1 = bass.ph[1], p2 = bass.ph[2], p3 = bass.ph[3];
-    float d2 = v == VB_REESE ? 2.0f * d * 1.0045f : d, d3 = v == VB_REESE ? 2.0f * d / 1.0045f : 2.0f * d * 1.003f;
+    float d2 = v == VB_REESE ? 2.0f * d * 1.0045f : v == VB_PLUCK ? d * bass_mul : d;
+    float d3 = v == VB_REESE ? 2.0f * d / 1.0045f : 2.0f * d2 * 1.003f;
     /* the pulse's saw is at the sine's pitch, and a saw's first partial is the sine turned over: taken off, they add */
     const float g3 = v == VB_REESE ? 1.0f : 0.5f, gs = v == VB_REESE ? 0.5f : -0.7f, g0 = v == VB_REESE ? 0.75f : 0.6f;
     float dr = bass_drive, norm = (1.0f + dr) / dr;
@@ -1598,7 +1808,19 @@ static void render_bass(uint32_t n)
         if (v == VB_SUB) {
             s = sine01(p0) + 0.3f * sine01(p1);
         } else {
-            s = g0 * sine01(p0) + gs * svf_lp(&bass.fl, bass_c, blep_saw(p2, d2) + g3 * blep_saw(p3, d3));
+            const float x = blep_saw(p2, d2) + g3 * blep_saw(p3, d3);
+            float lp;
+            if (v == VB_PLUCK) {                 /* two one-pole low-passes, moved every sample: a pluck has no click */
+                float a;
+                bass_pl += (thr[j] - bass_pl) * 0.004f;
+                a = bass_c[0] + bass_c[1] * bass_pl;
+                bass.fl.a += (x - bass.fl.a) * a;
+                bass.fl.b += (bass.fl.a - bass.fl.b) * a;
+                lp = 2.2f * bass_pl * bass.fl.b;
+            } else {
+                lp = svf_lp(&bass.fl, bass_c, x);
+            }
+            s = g0 * sine01(p0) + gs * lp;
             p2 += d2;
             p3 += d3;
             if (p2 >= 1.0f)
@@ -1659,15 +1881,16 @@ static void render_shimmer(uint32_t n)
     for (i = 0; i < EN_NPAD; i++) {
         float f = pad[i].f * (pad[i].f > 500.0f ? 1.0f : 2.0f), d0 = f * (1.0f / EN_SR), d1 = f * 2.003f * (1.0f / EN_SR);
         float p0 = shim[i].ph[0], p1 = shim[i].ph[1], g = shim_g * shim[i].amp, gl = PL[i], gr = 1.1f - PL[i];
-        const float g1 = d1 > 1000.0f / EN_SR ? 0.0f : 0.3f;   /* no steady tone over 1 kHz: it pierces */
+        /* no steady tone over 1 kHz: it pierces */
+        const float g1 = d1 > 1000.0f / EN_SR ? 0.0f : 0.3f * (1.0f + ttone);
         if (g < 1e-5f)
             continue;
+        if (ttone < 0.0f)                        /* a sine has nothing for a low-pass: the higher notes are softer instead */
+            g /= 1.0f - 2.0f * ttone * f * f * (1.0f / (700.0f * 700.0f));
         for (j = 0; j < n; j++) {
             float y = (sine01(p0) + g1 * sine01(p1)) * g * (1.0f - shim_trem * trm[j]);
             mixl[j] += 0.4f * gl * y;
             mixr[j] += 0.4f * gr * y;
-            rsend[j] += 0.9f * y;
-            esend[j] += 0.5f * y;
             p0 += d0;
             p1 += d1;
             if (p0 >= 1.0f)
@@ -1693,8 +1916,6 @@ static void render_arp(uint32_t n)              /* a saw, plucked: its low-pass 
         y = svf_lp(&arp.fl, arp_c, blep_saw(p, d)) * e * arp_g;
         mixl[j] += 0.6f * gl * y;
         mixr[j] += 0.6f * (1.15f - gl) * y;
-        rsend[j] += 0.6f * y;
-        esend[j] += 0.9f * y;
         p += d;
         if (p >= 1.0f)
             p -= 1.0f;
@@ -1705,12 +1926,59 @@ static void render_arp(uint32_t n)              /* a saw, plucked: its low-pass 
     arp.gl = gl;
 }
 
+/* The bells: struck, each rings out by itself. The twelfth dies away first, so a bell begins bright and ends as
+ * the note alone. A low-pass keeps the first of it dark. */
+static inline float tri(float p) { return 4.0f * (p < 0.5f ? p : 1.0f - p) - 1.0f; }
+static void render_bells(uint32_t n)
+{
+    static const float PL[EN_NBELL] = {0.3f, 0.75f, 0.5f, 0.6f};
+    float bl[BLK], br[BLK];
+    uint32_t j;
+    int i;
+    for (j = 0; j < n; j++)
+        bl[j] = br[j] = 0.0f;
+    for (i = 0; i < EN_NBELL; i++) {
+        float d = bell[i].f * (1.0f / EN_SR), d3 = 3.0f * d, p = bell[i].p, p3 = bell[i].p3;
+        float t = bell[i].env, t3 = bell[i].env3, e = bell[i].e;
+        /* the twelfth fades out towards 1.6 kHz */
+        const float g3 = bell_g3 * fm_clampf((1600.0f - 3.0f * bell[i].f) * (1.0f / 500.0f), 0.0f, 1.0f);
+        if (t < 1e-4f && e < 1e-4f)
+            continue;
+        for (j = 0; j < n; j++) {
+            float y;
+            t *= bell_dec;
+            t3 *= bell_dec3;
+            e += (t - e) * 0.008f;               /* in over 3 ms: no click */
+            y = (tri(p) + g3 * t3 * tri(p3)) * e;
+            bl[j] += PL[i] * y;
+            br[j] += (1.05f - PL[i]) * y;
+            p += d;
+            p3 += d3;
+            if (p >= 1.0f)
+                p -= 1.0f;
+            if (p3 >= 1.0f)
+                p3 -= 1.0f;
+        }
+        bell[i].p = p;
+        bell[i].p3 = p3;
+        bell[i].env = t;
+        bell[i].env3 = t3;
+        bell[i].e = e;
+    }
+    for (j = 0; j < n; j++) {
+        const float l = svf_lp(&bell_fl, bell_c, bl[j]) * bell_g, r = svf_lp(&bell_fr, bell_c, br[j]) * bell_g;
+        mixl[j] += l;
+        mixr[j] += r;
+    }
+}
+
 /* The lead. Saw: two saws, low-passed. Bowed: the same, in slowly and out slowly, darker. Whistle: a sine and a
- * little of its octave. */
+ * little of its octave. Brass: the saws under a low-pass that each note opens, a little driven. */
 static void render_lead(uint32_t n)
 {
-    static const float ATT[EN_NVLEAD] = {0.0006f, 0.00013f, 0.0004f}, REL[EN_NVLEAD] = {0.00008f, 0.00005f, 0.0001f};
-    static const float LVL[EN_NVLEAD] = {1.0f, 1.45f, 0.35f};   /* as loud as each other */
+    static const float ATT[EN_NVLEAD] = {0.0006f, 0.00013f, 0.0004f, 0.0003f};
+    static const float REL[EN_NVLEAD] = {0.00008f, 0.00005f, 0.0001f, 0.00007f};
+    static const float LVL[EN_NVLEAD] = {1.0f, 1.45f, 0.35f, 2.0f};   /* as loud as each other */
     const int v = v_cur[3];
     float f = mtof(lead.f) * (1.0f + lead.vib), d0 = f * 1.0029f * (1.0f / EN_SR), d1 = f * 0.9971f * (1.0f / EN_SR);
     float p0 = lead.ph[0], p1 = lead.ph[1], e = lead.env, tgt = lead.gate ? lead.vel : 0.0f;
@@ -1725,12 +1993,12 @@ static void render_lead(uint32_t n)
         e += (tgt - e) * k;
         if (v == VL_WHISTLE)
             y = (sine01(p0) + 0.12f * sine01(p1)) * e * g;
+        else if (v == VL_BRASS)
+            y = drive(1.8f * svf_lp(&lead.fl, lead_c, 0.5f * (blep_saw(p0, d0) + blep_saw(p1, d1)))) * e * g;
         else
             y = svf_lp(&lead.fl, lead_c, 0.5f * (blep_saw(p0, d0) + blep_saw(p1, d1))) * e * g;
         mixl[j] += y;
         mixr[j] += y;
-        rsend[j] += 1.0f * y;
-        esend[j] += 1.0f * y;
         p0 += d0;
         p1 += d1;
         if (p0 >= 1.0f)
@@ -1745,13 +2013,87 @@ static void render_lead(uint32_t n)
 
 static float rev_send, echo_send;
 
+/* A chorus as in a Juno-60, on what is in mixl and mixr when it runs. Both sides go into one short delay. Each side
+ * keeps its own sound and adds the delay read at one place. A slow triangle moves the two places opposite ways
+ * between 1.66 and 5.35 ms, so each side's overtones fade in and out one after another, and the pitch hardly moves.
+ * Up to 50 the amount brings the delayed sound in. From there to 100 the places swing further, out to 0.5 and 6.5 ms,
+ * and the triangle goes from 0.51 to 1.2 Hz: the pitch then moves about 25 cents, against the Juno's 11. The delay gets little under 150 Hz: there a delay this short takes the bottom away.
+ * The triangle is worked out every CH_STEP samples, and the places move in a straight line between. */
+#define CH_STEP 32u
+static inline float ch_tap(const chorus_t *c, float delay)
+{
+    const float at = (float)c->w - delay + (float)CH_N;
+    const uint32_t k = (uint32_t)at;
+    const float f = at - (float)k;
+    return c->buf[k & (CH_N - 1u)] + (c->buf[(k + 1u) & (CH_N - 1u)] - c->buf[k & (CH_N - 1u)]) * f;
+}
+static void chorus(chorus_t *c, uint32_t n)
+{
+    const float mid = EN_SR * 0.0035f, a = c->amt, top = fm_maxf(2.0f * a - 1.0f, 0.0f);
+    const float swing = EN_SR * (0.00184f + 0.00116f * top), dsw = (swing - c->sw) / (float)n;   /* it glides there */
+    const float wet = 0.9f * fm_minf(2.0f * a, 1.0f);
+    const float hp = 6.2832f * 150.0f / EN_SR;
+    const float rate = (0.513f + 0.687f * top) / EN_SR;
+    uint32_t j = 0;
+    if (a < 1e-4f) {
+        if (!c->empty) {
+            for (j = 0; j < CH_N; j++)
+                c->buf[j] = 0.0f;
+            c->lp = c->hp[0] = c->hp[1] = 0.0f;
+            c->empty = 1;
+        }
+        c->sw = swing;
+        return;
+    }
+    c->empty = 0;
+    while (j < n) {
+        const uint32_t m = n - j < CH_STEP ? n - j : CH_STEP, end = j + m;
+        float d = c->sw * tri(c->ph), step;
+        c->ph += (float)m * rate;
+        if (c->ph >= 1.0f)
+            c->ph -= 1.0f;
+        c->sw += dsw * (float)m;
+        step = (c->sw * tri(c->ph) - d) / (float)m;
+        for (; j < end; j++) {
+            float y;
+            c->lp += (0.5f * (mixl[j] + mixr[j]) - c->lp) * 0.5f;   /* a delay of this kind is a little dull */
+            c->hp[0] = fm_flush(c->hp[0] + (c->lp - c->hp[0]) * hp);
+            y = c->lp - c->hp[0];
+            c->hp[1] = fm_flush(c->hp[1] + (y - c->hp[1]) * hp);
+            c->buf[c->w] = y - c->hp[1];
+            mixl[j] += wet * ch_tap(c, mid + d);
+            mixr[j] += wet * ch_tap(c, mid - d);
+            c->w = (c->w + 1u) & (CH_N - 1u);
+            d += step;
+        }
+    }
+    c->sw = swing;
+}
+/* the layer in mixl and mixr through its chorus, and from there into the sum of the layers before it, into the
+ * reverb (times rv) and into the echo (times ec); mixl and mixr are left empty */
+static float suml[BLK], sumr[BLK];
+static void layer_done(int unit, float rv, float ec, uint32_t n)
+{
+    uint32_t j;
+    chorus(&cho[unit], n);
+    for (j = 0; j < n; j++) {
+        const float m = mixl[j] + mixr[j];
+        suml[j] += mixl[j];
+        sumr[j] += mixr[j];
+        rsend[j] += rv * m;
+        esend[j] += ec * m;
+        mixl[j] = mixr[j] = 0.0f;
+    }
+}
+
 static void render_chunk(int32_t *out, uint32_t n, float gain)
 {
+    static const float TOP_RV[EN_NVTOP] = {2.05f, 0.87f, 0.7f}, TOP_EC[EN_NVTOP] = {1.14f, 1.3f, 0.45f};
     uint32_t j;
     float t = since_tick, inv = 1.0f / step_len;
     for (j = 0; j < n; j++) {
         float x;
-        mixl[j] = mixr[j] = rsend[j] = esend[j] = 0.0f;
+        mixl[j] = mixr[j] = suml[j] = sumr[j] = rsend[j] = esend[j] = 0.0f;
         thr_env *= thr_decay;
         thr_g += (thr_env - thr_g) * 0.012f;     /* the pulse's rise: about 2 ms */
         thr[j] = thr_g;
@@ -1759,26 +2101,40 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         x -= (float)(int)x;
         trm[j] = 0.5f - 0.5f * sine01(x < 0.75f ? x + 0.25f : x - 0.75f);   /* 0 on the sixteenth, 1 between */
     }
-    if (run > 1e-4f) {
-        render_bass(n);
+    if (run > 1e-4f)
         render_pad(n);
-        if (gr_g > 1e-5f)
-            render_growl(n);
-        if (v_cur[2] == VT_SHIMMER && shim_g > 1e-5f)
-            render_shimmer(n);
-    }
+    layer_done(CH_PAD, 0.35f, 0.0f, n);
+    if (run > 1e-4f && v_cur[2] == VT_SHIMMER && shim_g > 1e-5f)
+        render_shimmer(n);
     if (v_cur[2] == VT_ARP && arp_g > 1e-5f && arp.env > 1e-4f)
         render_arp(n);
+    if (v_cur[2] == VT_BELLS && bell_g > 1e-5f)
+        render_bells(n);
+    layer_done(CH_TOP, TOP_RV[v_cur[2]], TOP_EC[v_cur[2]], n);
     if (lead.gate || lead.env > 1e-4f)
         render_lead(n);
+    layer_done(CH_LEAD, 0.5f, 0.5f, n);
+    if (run > 1e-4f)
+        render_bass(n);
+    layer_done(CH_BASS, 0.0f, 0.0f, n);
+    for (j = 0; j < n; j++) {
+        mixl[j] = suml[j];
+        mixr[j] = sumr[j];
+    }
+    if (run > 1e-4f && gr_g > 1e-5f)             /* the growl passes no chorus */
+        render_growl(n);
     for (j = 0; j < n; j++) {
         float wl, wr, l, r, el, er;
         echo(esend[j] * echo_send, &el, &er);
         reverb((rsend[j] + 0.3f * (el + er)) * rev_send, &wl, &wr);
+        float pk, want;
         l = (mixl[j] + el + wl) * gain * out_lvl;
         r = (mixr[j] + er + wr) * gain * out_lvl;
-        out[2 * j] = (int32_t)(fm_tanhf(l) * 8300000.0f);
-        out[2 * j + 1] = (int32_t)(fm_tanhf(r) * 8300000.0f);
+        pk = fm_maxf(fm_fabsf(l), fm_fabsf(r));
+        want = pk > LIM_T ? LIM_T / pk : 1.0f;
+        lim_g += (want - lim_g) * (want < lim_g ? 1.0f / (0.0015f * EN_SR) : 1.0f / (0.3f * EN_SR));
+        out[2 * j] = (int32_t)(out_clip(l * lim_g) * 8300000.0f);
+        out[2 * j + 1] = (int32_t)(out_clip(r * lim_g) * 8300000.0f);
     }
 }
 
@@ -1853,11 +2209,14 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
     if (v_cur[0] == VB_PULSE) {                  /* each pulse opens its low-pass, further as the build rises */
         t = (1.0f - thr_depth) * 0.5f + thr_depth * thr_g;
         svf_coefs(bass_c, 100.0f * fm_exp2f((0.35f + 0.65f * t) * (1.4f + 1.4f * b)), 0.9f);
+    } else if (v_cur[0] == VB_PLUCK) {           /* from 110 Hz, and how far each pluck opens it, as one-pole coefficients */
+        bass_c[0] = 6.2832f * 110.0f / EN_SR;
+        bass_c[1] = bass_c[0] * (fm_exp2f(1.5f + 1.0f * b) - 1.0f);
     } else {
         svf_coefs(bass_c, 130.0f * fm_exp2f(0.5f + 1.7f * b + 0.25f * sine01(lfo_ph[1])), 1.1f);
     }
 
-    /* the pad: Warmth is its cutoff at calm. Without Alone it stays under the middle at calm (about 500 Hz), and the
+    /* the pad: P_WARMTH, its Tone, is its cutoff at calm. Without Alone it stays under the middle at calm (about 500 Hz), and the
      * upper half of the build opens it to about 2.3 kHz. In the tremolo moods it trembles in sixteenths at the peak. */
     warm = (float)par[P_WARMTH] * 0.01f;
     t = smooth01(0.4f, 1.0f, b);
@@ -1866,6 +2225,13 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
     cut = fm_minf(0.4f + 1.6f * warm + 1.3f * b + 2.2f * t + 0.9f * mid, ceil_oct) + 1.3f * (bloom - 1.0f) +
           0.12f * sine01(lfo_ph[4]);
     svf_coefs(pad_c, 150.0f * fm_exp2f(cut), 1.3f);
+    if (v_cur[1] == VP_CHOIR) {                  /* the vowel: "oo" while the pad is closed, "ah" when it is open */
+        const float vow = fm_clampf((cut - 0.8f) * (1.0f / 2.6f), 0.0f, 1.0f);
+        svf_coefs(ch_c[0], 320.0f * fm_exp2f(vow), 0.25f);
+        svf_coefs(ch_c[1], 800.0f * fm_exp2f(0.45f * vow), 0.2f);
+        svf_coefs(ch_c[2], 1300.0f * fm_exp2f(0.8f * vow), 1.2f);
+        ch_lvl = 0.65f + 0.35f * vow;
+    }
     pad_g = run * 0.6384f * level(P_PAD) * (0.28f + 0.72f * b) * bloom * v_fade[1] * rest_g[1] *
             (1.0f + 0.9f * (1.0f - mid) * (1.0f - warm) * (1.0f - t));   /* louder while it is closed and dark */
     pad_up = 0.45f * smooth01(0.5f, 0.95f, b);
@@ -1873,12 +2239,16 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
     ens_fast = wrap1(ens_fast + 6.1f * dt);
     out_lvl = fm_exp2f(0.548f - 3.405f * b + 1.578f * b * b + 0.33f * smooth01(0.5f, 1.0f, b));
 
-    /* the growl */
-    t = smooth01(0.3f, 1.0f, b) * (float)par[P_GROWL] * 0.01f;
+    /* the growl: a part of the bass, so the bass's level is its level too; at 54 it is the mood's own value */
+    t = smooth01(0.3f, 1.0f, b) * (float)par[P_GROWL] * 0.01f * level(P_BASS) * (1.0f / 0.2916f);
     gr_g = run * 0.2f * t * (0.7f + 0.3f * bloom) * rest_g[0];
-    gr_drive = 1.0f + 7.0f * t;
+    gr_drive = 1.0f + 7.0f * fm_minf(t, 1.0f);
     cut = fm_minf(0.6f + 3.1f * b + 0.4f * sine01(lfo_ph[5]), 2.1f + 1.6f * smooth01(0.4f, 1.0f, b) + 1.9f * mid);
     svf_coefs(gr_c, 150.0f * fm_exp2f(cut), 0.9f);
+
+    ttone = ((float)par[P_TTONE] - 50.0f) * 0.02f;
+    if (ttone < 0.0f)                            /* further down it takes the notes themselves, not their brightness */
+        ttone *= 0.5f;
 
     /* the shimmer: each voice glints on its own */
     shim_g = run * 0.3492f * level(P_TOP) * (0.2f + 0.8f * b) * bloom2 * v_fade[2];
@@ -1897,7 +2267,17 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
     arp_g = run * 1.1109f * level(P_TOP) * (0.4f + 0.6f * b) * v_fade[2];
     arp_dec = fm_expf(-1.0f / (0.28f * EN_SR));
     arp.fenv *= fm_expf(-dt * 10.0f);
-    svf_coefs(arp_c, 300.0f * fm_exp2f(arp.fenv * (1.0f + 1.6f * b + 0.6f * mid) + 0.5f * warm), 0.8f);
+    svf_coefs(arp_c, 300.0f * fm_exp2f(arp.fenv * (1.0f + 1.6f * b + 0.6f * mid) + 0.24f + 1.5f * ttone), 0.8f);
+
+    for (i = 0; i < CH_UNITS; i++)
+        cho[i].amt += ((float)par[P_CHPAD + i] * 0.01f - cho[i].amt) * fm_minf(dt * 6.0f, 1.0f);
+
+    /* the bells: more of the twelfth as the build rises, so their first moment is brighter */
+    bell_g = run * 0.9f * level(P_TOP) * (0.45f + 0.55f * b) * v_fade[2];
+    bell_g3 = 0.3f + 0.4f * b;
+    bell_dec = fm_expf(-1.0f / (0.9f * EN_SR));
+    bell_dec3 = fm_expf(-1.0f / (0.25f * EN_SR));
+    svf_coefs(bell_c, 1100.0f * fm_exp2f(0.5f * b + 1.5f * ttone), 1.3f);
 
     /* the lead: brighter as the build rises */
     lead_g = 0.4688f * level(P_LEAD) * v_fade[3];
@@ -1912,6 +2292,10 @@ static void control(uint32_t n)                 /* once a chunk: the slow things
             lead.vib = 0.009f * smooth01(0.4f, 1.2f, lead.age) * sine01(lfo_ph[3]);
             svf_coefs(lead_c, 200.0f * fm_exp2f(3.2f * (float)par[P_LTONE] * 0.01f + 0.9f * b) * (0.4f + 0.6f * lead.env),
                       0.7f);
+        } else if (v_cur[3] == VL_BRASS) {
+            lead.vib = 0.007f * smooth01(0.35f, 1.0f, lead.age) * sine01(lfo_ph[3]);
+            svf_coefs(lead_c, 170.0f * fm_exp2f(3.4f * (float)par[P_LTONE] * 0.01f + 0.9f * b) *
+                                  (0.2f + 0.8f * lead.env * lead.env), 1.0f);
         } else {
             lead.vib = (v_cur[3] == VL_WHISTLE ? 0.008f * smooth01(0.1f, 0.5f, lead.age)
                                                : 0.006f * smooth01(0.3f, 0.9f, lead.age)) * sine01(lfo_ph[3]);

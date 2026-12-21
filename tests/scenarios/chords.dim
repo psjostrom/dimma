@@ -1,5 +1,6 @@
 # the key and the loop: HOME held and a key sets the root; the CHORDS page's knobs; EDIT held and white keys enter a
-# loop of your own; a mood keeps the key and the loop; saved across a restart; an older project gives the defaults
+# loop of your own; a mood keeps the key and has its own scale and loop; saved across a restart; an older project
+# gives the defaults
 wait 300
 press HOME
 key 4 down 100
@@ -11,11 +12,11 @@ expect par4 9
 expect view 0
 shot key-a.png
 tap EDIT
-turn K2 -4 100
-expect par5 1
+turn K2 1 100
+expect par5 2
 wait 100
-shot dorian.png
-turn K3 5 100
+shot phrygian.png
+turn K3 -2 100
 expect par6 9
 turn K4 -1 100
 expect par7 0
@@ -36,7 +37,7 @@ wait 100
 shot own-entering.png
 release EDIT
 wait 100
-expect par6 12
+expect par6 13
 expect par28 1
 expect par29 4
 expect par30 5
@@ -44,12 +45,14 @@ expect par31 0
 expect view 1
 wait 1500
 shot own.png
-# another mood: the key and the loop stay, the sound's settings are the mood's
+# another mood: the key stays; the scale, the loop and the sound's settings are the mood's
 turn PRESET 2 100
 wait 100
 expect piece 2
 expect par4 9
-expect par6 12
+expect par5 5
+expect par6 4
+expect par7 1
 expect par2 76
 shot mood-rise.png
 tap PLAY
@@ -61,16 +64,25 @@ reboot
 wait 500
 expect piece 2
 expect par4 9
-expect par5 1
-expect par6 12
+expect par5 5
+expect par6 4
 expect par29 4
+# back to Hollow: its scale and its loop as they were left
+turn PRESET -2 100
+wait 100
+expect piece 0
+expect par4 9
+expect par5 2
+expect par6 13
+expect par7 0
 # an older project in the store (an older DIMMA's, then AMB-1's): the defaults
 storeold 1
 reboot
 wait 500
 expect piece 0
 expect par4 4
-expect par6 4
+expect par5 1
+expect par6 11
 turn PRESET 1 100
 wait 100
 expect piece 1

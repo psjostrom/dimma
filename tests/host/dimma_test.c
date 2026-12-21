@@ -146,6 +146,32 @@ static void test_pure(void)
     n = en_chord_tones(EN_MODE_POOL[MODE_AEOLIAN], 4, 5, pcs);
     CHECK(!strcmp(en_chord_name(pcs, 3, name), "C"), "its sixth is %s", name);
     (void)n;
+    {                                            /* the bells on E minor, then on C: chord notes, never one twice */
+        static const int EM[4] = {52, 55, 59, 64}, C[4] = {52, 55, 60, 64};
+        int last = 0, up = 1, seen = 0;
+        for (i = 0; i < 64; i++) {
+            const int *ch = i < 32 ? EM : C;
+            const int note = en_bell_next(ch, last, &up, 1 + i % 3 / 2);
+            CHECK(note != last && note >= 57 && note <= 72, "bell %d: %d after %d", i, note, last);
+            CHECK((note - ch[0]) % 12 == 0 || (note - ch[1]) % 12 == 0 || (note - ch[2]) % 12 == 0,
+                  "bell %d: %d is not in the chord", i, note);
+            seen |= 1 << (note - 57);
+            last = note;
+        }
+        CHECK(seen == (1 << 2 | 1 << 3 | 1 << 7 | 1 << 10 | 1 << 14 | 1 << 15), "the bells' notes: %x", (unsigned)seen);
+    }
+    {                                            /* borrowed notes, in E: only where they fit the chord */
+        static const int EM[4] = {52, 55, 59, 64}, C[4] = {48, 52, 55, 60}, G[4] = {55, 59, 62, 67};
+        static const int BM[4] = {59, 62, 66, 71}, D[4] = {57, 62, 66, 69};
+        const uint32_t minor = EN_MODE_POOL[MODE_AEOLIAN], dorian = EN_MODE_POOL[MODE_DORIAN];
+        CHECK(en_borrow(minor, 4, EM, 74, 1) == 73, "D over Em gives way to C#, the Dorian sixth");
+        CHECK(en_borrow(minor, 4, C, 74, 1) == 74, "D over C stays: C# is a semitone from C");
+        CHECK(en_borrow(minor, 4, EM, 66, 0) == 66, "F# over Em stays: F is a semitone from E");
+        CHECK(en_borrow(minor, 4, G, 66, 0) == 65, "F# over G gives way to F, the Phrygian second");
+        CHECK(en_borrow(dorian, 4, BM, 69, 0) == 69, "A in E Dorian stays: G# is the key's other third");
+        CHECK(en_borrow(dorian, 4, D, 73, 0) == 72, "C# over D in E Dorian gives way to C, the minor sixth");
+        CHECK(en_borrow(minor, 4, EM, 64, 1) == 64, "E over Em stays: no borrowed note is beside it");
+    }
 }
 
 static void test_moods(void)
@@ -162,6 +188,17 @@ static void test_moods(void)
                 CHECK(par[i] == -999, "mood %d changes the player's parameter %d", m, i);
             else
                 CHECK(par[i] >= p->lo && par[i] <= p->hi, "mood %d: %s = %d out of range", m, p->name, par[i]);
+        }
+    }
+    for (m = 0; m < EN_NPIECES; m++) {           /* a mood is told from every other by its band and by its chords */
+        int16_t other[P_NPARAMS];
+        int o;
+        en_piece(m, par);
+        for (o = 0; o < m; o++) {
+            en_piece(o, other);
+            CHECK(memcmp(&par[P_VBASS], &other[P_VBASS], 4 * sizeof par[0]) != 0, "moods %d and %d have one band", o, m);
+            CHECK(par[P_MODE] != other[P_MODE] || par[P_LOOP] != other[P_LOOP],
+                  "moods %d and %d have one scale and one loop", o, m);
         }
     }
 }
@@ -218,6 +255,7 @@ static long echo_after(int tempo, int etime)
     en_set(P_ETIME, etime);
     en_set(P_ECHO, 100);
     en_set(P_REVERB, 0);
+    en_set(P_CHLEAD, 0);                         /* the echo alone makes left differ from right */
     en_set(P_LEAD, 100);
     en_set(P_GLIDE, 0);
     run(0.2f);
@@ -237,6 +275,39 @@ static void test_echo(void)
     CHECK(labs(d - 44100) < 150, "echo 1/4 at 60: %ld samples", d);
     d = echo_after(90, 1);                       /* a dotted eighth at 90: 0.5 s */
     CHECK(labs(d - 22050) < 150, "echo 1/8. at 90: %ld samples", d);
+}
+
+/* The echo's lines run at 11 kHz, where a tone at 1175 Hz has a mirror at 9850 Hz. A whistled D6 held at rest with
+ * the echo full: its repeats bring nothing over 7 kHz. */
+static void test_echo_dark(void)
+{
+    f2_t h[4];
+    double all = 0.0, high = 0.0;
+    long b;
+    int j, k;
+    fresh();
+    memset(h, 0, sizeof h);
+    en_set(P_VLEAD, VL_WHISTLE);
+    en_set(P_ECHO, 100);
+    en_set(P_REPEATS, 100);
+    en_set(P_REVERB, 0);
+    en_set(P_LEAD, 100);
+    run(0.2f);
+    en_key_on(86, 127);
+    for (b = 0; b < 3 * 44100 / BLK; b++) {
+        en_render(buf, BLK, 2048);
+        for (j = 0; j < BLK; j++) {
+            const float m = (float)(buf[2 * j] + buf[2 * j + 1]) / 16777216.0f;
+            float x = m;
+            for (k = 0; k < 4; k++)
+                x = f2(&h[k], 7000.0f, 1.414f, x, 1);
+            all += (double)(m * m);
+            high += (double)(x * x);
+        }
+    }
+    en_keys_off();
+    CHECK(all > 1e-3 && 10.0 * log10(high / all + 1e-20) < -70.0, "the echo of a whistled D6: %.0f dB of it is over 7 kHz",
+          10.0 * log10(high / all + 1e-20));
 }
 
 /* Build 0, Arc off: calm until asked; a climb peaks and falls. The peak is brighter and hardly louder. */
@@ -355,20 +426,25 @@ static float middle(int alone)                  /* the level around 1300 Hz agai
 static void test_middle(void)
 {
     float g = middle(0), a = middle(1);
-    CHECK(a - g > 4.0f, "the middle: %.1f dB with a guitar, %.1f alone", (double)g, (double)a);
+    CHECK(a - g > 4.0f, "the middle: %.1f dB with you, %.1f alone", (double)g, (double)a);
 }
 
-static void test_no_high_tone(void)             /* the shimmer at its fullest: nothing steady over 3 kHz */
+static void test_no_high_tone(void)             /* each top instrument at its fullest: nothing steady over 3 kHz */
 {
-    fresh();
-    en_set(P_BUILD, 60);
-    en_set(P_TOP, 100);
-    en_set(P_LEAD, 0);
-    en_play(1);
-    run(10.0f);
-    measure_reset();
-    run(20.0f);
-    CHECK(db(high2) - db(sum2) < -40.0f, "over 3 kHz: %.1f dB against the whole", (double)(db(high2) - db(sum2)));
+    int vt;
+    for (vt = 0; vt < EN_NVTOP; vt++) {
+        fresh();
+        en_set(P_VTOP, vt);
+        en_set(P_BUILD, 60);
+        en_set(P_TOP, 100);
+        en_set(P_LEAD, 0);
+        en_play(1);
+        run(10.0f);
+        measure_reset();
+        run(20.0f);
+        CHECK(db(high2) - db(sum2) < -40.0f, "top %d, over 3 kHz: %.1f dB against the whole", vt,
+              (double)(db(high2) - db(sum2)));
+    }
 }
 
 static int lead_notes(long from, int *note, int max)
@@ -395,17 +471,17 @@ static void test_lead(void)
 {
     int note[64], n, i, last;
     long t;
-    fresh();                                     /* with a guitar: the lead plays only what is played */
+    fresh();                                     /* with you: the lead plays only what is played */
     en_set(P_TEMPO, 120);
     en_set(P_LOOP, 0);
     en_play(1);
     run(60.0f);
-    CHECK(lead_notes(0, note, 64) == 0, "with a guitar the lead plays by itself");
+    CHECK(lead_notes(0, note, 64) == 0, "with you the lead plays by itself");
     play_phrase();
     CHECK(en_lead_note == 0, "a key let go still sounds");
     t = now;
     run(20.0f);
-    CHECK(lead_notes(t, note, 64) == 0, "with a guitar the lead answers");
+    CHECK(lead_notes(t, note, 64) == 0, "with you the lead answers");
 
     fresh();                                     /* alone: it answers a phrase, in the scale, ending on root or fifth */
     en_set(P_TEMPO, 120);
@@ -493,6 +569,129 @@ static void test_lead_climbs(void)
     CHECK(n[1] > n[0] + n[0] / 4, "the lead alone: %d notes at calm, %d at the peak", n[0], n[1]);
 }
 
+/* the pad's chorus widens the pad and keeps its level; the lead's chorus leaves the pad as it is; the bass passes none */
+static void test_chorus(void)
+{
+    float lvl[2], side[2];
+    int c;
+    for (c = 0; c < 2; c++) {
+        fresh();
+        en_set(P_CHPAD, c ? 100 : 0);
+        en_set(P_TOP, 0);
+        en_set(P_REVERB, 0);
+        en_set(P_ECHO, 0);
+        en_set(P_BASS, 0);
+        en_set(P_GROWL, 0);
+        en_play(1);
+        run(4.0f);
+        measure_reset();
+        run(16.0f);
+        lvl[c] = db(sum2);
+        side[c] = db(side2);
+    }
+    CHECK(fabsf(lvl[1] - lvl[0]) < 1.5f, "the pad without and with the chorus: %.1f and %.1f dB", (double)lvl[0],
+          (double)lvl[1]);
+    CHECK(side[1] > side[0] + 1.0f, "left against right without and with the chorus: %.1f and %.1f dB", (double)side[0],
+          (double)side[1]);
+    for (c = 0; c < 2; c++) {                    /* a held lead note alone: only the lead's chorus widens it */
+        fresh();
+        en_set(P_CHPAD, c ? 0 : 100);
+        en_set(P_CHTOP, c ? 0 : 100);
+        en_set(P_CHLEAD, c ? 100 : 0);
+        en_set(P_REVERB, 0);
+        en_set(P_ECHO, 0);
+        en_key_on(64, 100);
+        run(1.0f);
+        measure_reset();
+        run(3.0f);
+        lvl[c] = db(sum2);
+        side[c] = db(side2);
+        en_keys_off();
+    }
+    CHECK(lvl[0] > -40.0f && side[0] < -80.0f, "the lead with the pad's and the top's chorus: %.1f dB, left against right %.1f dB",
+          (double)lvl[0], (double)side[0]);
+    CHECK(side[1] > -60.0f, "the lead with its own chorus: left against right %.1f dB", (double)side[1]);
+    for (c = 0; c < 2; c++) {                    /* the pulse bass alone: only its own chorus widens it */
+        fresh();
+        en_set(P_VBASS, VB_PULSE);
+        en_set(P_CHPAD, c ? 0 : 100);
+        en_set(P_CHTOP, c ? 0 : 100);
+        en_set(P_CHLEAD, c ? 0 : 100);
+        en_set(P_CHBASS, c ? 100 : 0);
+        en_set(P_REVERB, 0);
+        en_set(P_ECHO, 0);
+        en_set(P_PAD, 0);
+        en_set(P_TOP, 0);
+        en_set(P_LEAD, 0);
+        en_set(P_GROWL, 0);
+        en_play(1);
+        run(8.0f);
+        lvl[c] = db(sum2);
+        side[c] = db(side2);
+    }
+    CHECK(lvl[0] > -40.0f && side[0] < -80.0f, "the bass with the other layers' chorus: %.1f dB, left against right %.1f dB",
+          (double)lvl[0], (double)side[0]);
+    CHECK(side[1] > -60.0f && fabsf(lvl[1] - lvl[0]) < 1.5f, "the bass with its own chorus: %.1f dB, left against right %.1f dB",
+          (double)lvl[1], (double)side[1]);
+}
+
+static void test_output_clean(void)            /* every layer at 100 and MASTER at its top: the mix stays under the clip's bend */
+{
+    long b, over = 0, all = 0;
+    int j;
+    fresh();
+    en_set(P_BUILD, 100);
+    en_set(P_BASS, 100);
+    en_set(P_PAD, 100);
+    en_set(P_TOP, 100);
+    en_set(P_LEAD, 100);
+    en_play(1);
+    for (b = 0; b < 20L * 44100 / BLK; b++) {
+        en_render(buf, BLK, 4096);
+        for (j = 0; j < 2 * BLK; j++) {
+            if (abs(buf[j]) > (int32_t)(0.7f * 8300000.0f))
+                over++;
+            all++;
+        }
+    }
+    CHECK(over * 20 < all, "every layer at 100, MASTER at its top: %.3f %% of the samples over the clip's bend",
+          100.0 * (double)over / (double)all);
+}
+
+static void test_layers(void)                   /* the top's tone, and the growl that follows the bass's level */
+{
+    float hi[2];
+    int c, vt;
+    for (vt = 0; vt < EN_NVTOP; vt++) {
+        for (c = 0; c < 2; c++) {
+            fresh();
+            en_set(P_VTOP, vt);
+            en_set(P_TTONE, c ? 100 : 0);
+            en_set(P_TOP, 80);
+            en_set(P_BASS, 0);
+            en_set(P_PAD, 0);
+            en_set(P_LEAD, 0);
+            en_play(1);
+            run(4.0f);
+            measure_reset();
+            run(12.0f);
+            hi[c] = db(high2) - db(sum2);
+        }
+        CHECK(hi[1] > hi[0] + 2.0f, "top %d with its tone at 0 and 100, over 3 kHz: %.1f and %.1f dB against the whole", vt,
+              (double)hi[0], (double)hi[1]);
+    }
+    fresh();
+    en_set(P_GROWL, 100);
+    en_set(P_BUILD, 100);
+    en_set(P_BASS, 0);
+    en_set(P_PAD, 0);
+    en_set(P_TOP, 0);
+    en_set(P_LEAD, 0);
+    en_play(1);
+    run(12.0f);
+    CHECK(db(sum2) < -80.0f, "the growl with the bass at 0: %.1f dB", (double)db(sum2));
+}
+
 static void test_bands(void)                    /* every band of instruments at the peak: bounded, silent after resting */
 {
     int vb, vp, vt, vl;
@@ -561,6 +760,7 @@ int main(void)
     test_moods();
     test_loop();
     test_echo();
+    test_echo_dark();
     test_climb();
     test_vary();
     test_middle();
@@ -568,6 +768,9 @@ int main(void)
     test_lead();
     test_lead_climbs();
     test_pulse_keeps_time();
+    test_chorus();
+    test_output_clean();
+    test_layers();
     test_bands();
     test_bounded();
     printf(fails ? "dimma: %d FAILED\n" : "dimma: ok\n", fails);

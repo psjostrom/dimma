@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0
  * Copyright (C) 2026 Charles Vestal
  * Copyright (C) 2026 psjostrom */
-/* DIMMA UI: the panel and the screen. The screen is read from a few steps away, guitar in hand, so the four knobs of
+/* DIMMA UI: the panel and the screen. The screen is read from a few steps away, with an instrument in hand, so the four knobs of
  * a page fill it: a row each, the knob's name and its value as large as they fit (FONT_V, app/big_font.h). Over them,
  * the page, the chord playing and where the loop is. Part of the unity build (after gfx.c and project.c); the host
  * simulator includes it too.
@@ -12,34 +12,34 @@
  *   SEL (SELECT down)  ALONE on / off                    OCT- / OCT+   the lead's octave
  *   ALGORITHM          the scale                         PRESETS       the mood (the key and the loop stay)
  *   SELECT             the pages, in turn
- *   HOME EDIT ARP SEQ ENV LFO FX GLO   the pages: PLAY, CHORDS, BAND, MIX, SOUND, LEAD, SPACE, SETUP
+ *   HOME EDIT ARP SEQ ENV LFO FX GLO   the pages: PLAY, CHORDS, BASS, PAD, TOP, LEAD, SPACE, SETUP
  *   KNOB 1-4           the page's values, top to bottom
  *   SAVE               saves (it also saves by itself a few seconds after a change, while resting);
  *                      held 1.5 s: the mood back to its recipe */
 #include "fastmath.h"
 #include "big_font.h"
 
-enum { V_PLAY, V_CHORDS, V_BAND, V_MIX, V_SOUND, V_LEAD, V_SPACE, V_SETUP, NVIEWS };
-static const char *const VIEW_NAME[NVIEWS] = {"PLAY", "CHORDS", "BAND", "MIX", "SOUND", "LEAD", "SPACE", "SETUP"};
+enum { V_PLAY, V_CHORDS, V_BASS, V_PAD, V_TOP, V_LEAD, V_SPACE, V_SETUP, NVIEWS };
+static const char *const VIEW_NAME[NVIEWS] = {"PLAY", "CHORDS", "BASS", "PAD", "TOP", "LEAD", "SPACE", "SETUP"};
 static const uint8_t VIEW_BTN[NVIEWS] = {B_HOME, B_EDIT, B_ARP, B_SEQ, B_ENV, B_LFO, B_FX, B_GLO};
 enum { K_LEDS = 100, K_CPU, K_NONE };
 static const uint8_t VIEW_KNOB[NVIEWS][4] = {
     {P_BUILD, P_ARC, P_TEMPO, P_VARY},
     {P_ROOT, P_MODE, P_LOOP, P_BARS},
-    {P_VBASS, P_VPAD, P_VTOP, P_VLEAD},
-    {P_BASS, P_PAD, P_TOP, P_LEAD},
-    {P_WARMTH, P_GROWL, P_PULSE, K_NONE},
-    {P_GLIDE, P_LTONE, P_LOCT, K_NONE},
+    {P_VBASS, P_BASS, P_PULSE, P_CHBASS},
+    {P_VPAD, P_PAD, P_WARMTH, P_CHPAD},
+    {P_VTOP, P_TOP, P_TTONE, P_CHTOP},
+    {P_VLEAD, P_LEAD, P_LTONE, P_CHLEAD},
     {P_ECHO, P_ETIME, P_REPEATS, P_REVERB},
     {P_TUNE, K_LEDS, K_CPU, K_NONE},
 };
 static const char *const KNOB_LABEL[NVIEWS][4] = {
     {"BUILD", "ARC", "TEMPO", "VARY"},
     {"KEY", "SCALE", "", "BARS"},
-    {"BASS", "PAD", "TOP", "LEAD"},
-    {"BASS", "PAD", "TOP", "LEAD"},
-    {"WARMTH", "GROWL", "PULSE", ""},
-    {"GLIDE", "TONE", "OCTAVE", ""},
+    {"SOUND", "LEVEL", "PULSE", "CHORUS"},
+    {"SOUND", "LEVEL", "TONE", "CHORUS"},
+    {"SOUND", "LEVEL", "TONE", "CHORUS"},
+    {"SOUND", "LEVEL", "TONE", "CHORUS"},
     {"ECHO", "TIME", "REPEATS", "REVERB"},
     {"TUNE", "LIGHTS", "CPU", ""},
 };
@@ -300,7 +300,7 @@ static void button(int b)
     switch (b) {
     case B_SEL:
         knob_set(P_ALONE, !proj.par[P_ALONE]);
-        say(proj.par[P_ALONE] ? "ALONE" : "WITH GUITAR", 0);
+        say(proj.par[P_ALONE] ? "ALONE" : "WITH YOU", 0);
         break;
     case B_PLAY:
         if (en_playing) {
