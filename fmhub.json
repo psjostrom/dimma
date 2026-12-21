@@ -1,9 +1,9 @@
 {
-  "what": "Generative dark ambient that plays by itself: a loop of chords in your key that plays a little differently on every pass, and a sound that climbs from a dark drone to a wide peak and falls away. No drums. Listen to it as it is, play a lead on the keys, or play guitar over it.",
+  "what": "Generative dark ambient that plays by itself: a loop of chords in your key that plays a little differently on every pass, and a sound that climbs from a dark drone to a wide peak and falls away. No drums. Listen to it as it is, or play along on the keys or any other instrument.",
   "author": "psjostrom",
   "kinds": ["synth"],
   "play": "https://psjostrom.github.io/dimma/emu/",
-  "image": "docs/img/screen-play.png",
+  "image": "docs/img/card.webp",
   "color": "#7BC6DE",
   "verify": "hub-61454e06"
 }
