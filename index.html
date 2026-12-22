@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIMMA · Dark ambient that climbs and falls, for the FM-1</title>
+<meta name="description" content="DIMMA turns the M-VAVE FM-1 into dark ambient that plays by itself: a loop of chords in your key that plays a little differently on every pass, and a sound that climbs from a bare drone to a wide peak and falls away. No drums.">
+<meta name="theme-color" content="#060a10">
+<link rel="canonical" href="https://psjostrom.github.io/dimma/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://psjostrom.github.io/dimma/">
+<meta property="og:title" content="DIMMA: dark ambient that plays by itself, for the M-VAVE FM-1">
+<meta property="og:description" content="Listen in your browser, no synth needed. A loop of chords in your key that climbs from a bare drone to a wide peak and falls away.">
+<meta property="og:image" content="https://psjostrom.github.io/dimma/img/social.jpg">
+<meta property="og:image:alt" content="DIMMA: a climb drawn as a band of light in fog">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* the device's screen: mist at night, pale text, a cold accent and a warm one */
+:root { --bg: #060a10; --panel: #16202c; --line: #22303c; --dim: #8ea4b4; --text: #e2ecf2; --acc: #7cc4de;
+        --warm: #e8c48c; color-scheme: dark; }
+body { background: var(--bg); color: var(--text); margin: 0; padding-inline: 16px; padding-block: 40px 64px;
+       font: 400 17px/1.6 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+main { max-width: 42rem; margin: 0 auto; }
+h1 { font-size: 3.2rem; font-weight: 700; line-height: 1; letter-spacing: .08em; margin: 0 0 .3rem; }
+.sub { text-transform: uppercase; letter-spacing: .08em; font-size: .9rem; color: var(--acc); margin: 0 0 1.2rem;
+       padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
+h2 { font-size: 1.05rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--acc);
+     margin: 2.4rem 0 .6rem; padding-top: .6rem; border-top: 1px solid var(--line); }
+.lede { font-size: 1.15rem; margin: 0 0 1.6rem; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 1.8rem; }
+.shots img { width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 6px; }
+.ways { display: grid; gap: 10px; margin: 0 0 1rem; }
+.ways a { display: block; text-decoration: none; color: var(--text); background: var(--panel); border: 1px solid var(--line);
+          border-radius: 6px; padding: 12px 16px; }
+.ways a:first-child { border-color: var(--acc); }
+.ways a:hover, .ways a:focus-visible { border-color: var(--warm); }
+a:focus-visible { outline: 2px solid var(--warm); outline-offset: 2px; }
+.ways strong { font-weight: 600; font-size: 1.1rem; text-transform: uppercase; letter-spacing: .05em; display: block; }
+.ways span { color: var(--dim); font-size: .95rem; }
+.ways em.v { font-style: normal; text-transform: none; letter-spacing: 0; }
+ul.layers { padding-left: 1.2rem; margin: 0 0 1rem; }
+ul.layers li { margin: 0 0 .4rem; }
+ul.layers li::marker { color: var(--acc); }
+p.small { color: var(--dim); font-size: .9rem; }
+a { color: var(--text); text-decoration-color: var(--acc); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+code { font-size: .9em; }
+</style>
+</head>
+<body>
+<main>
+<h1>DIMMA</h1>
+<p class="sub">Dark ambient that climbs and falls, for the M-VAVE FM-1</p>
+<p class="lede">DIMMA plays a loop of chords in your key, in time, and plays the loop a little differently on
+every pass. The sound can climb from a bare drone to a wide peak and fall away again. There are no drums. Listen to
+it as it is, or play along on the keys or any other instrument.</p>
+<div class="shots">
+  <img src="img/screen-play.png" width="240" height="240" alt="DIMMA's screen: the Play page, four knobs with large names and values, the chord at the top right">
+  <img src="img/screen-chords.png" width="240" height="240" alt="DIMMA's screen: the Chords page, the key, the scale and the loop Em A Bm">
+  <img src="img/screen-climb.png" width="240" height="240" alt="DIMMA's screen: during a climb, the build bar filling in orange">
+</div>
+<nav class="ways" aria-label="Get DIMMA">
+  <a href="emu/"><strong>Try it in the browser</strong><span>Listen right here, and play it with a mouse, a touch screen or the keyboard. It runs the same code as the FM-1, so you don't need one.</span></a>
+  <a href="install/"><strong>Install <em class="v">v1.0</em></strong><span>Connect your FM-1 by USB and install from Chrome or Edge. There's nothing to install on your computer.</span></a>
+  <a href="manual/"><strong>Manual</strong><span>Get started in a minute, then read about everything else.</span></a>
+  <a href="firmware/dimma-1.0.fwsc"><strong>Download <em class="v">dimma-1.0.fwsc</em></strong><span>For the command-line installer: <code>python3 base/tools/fm1_install.py dimma-1.0.fwsc</code></span></a>
+  <a href="https://github.com/psjostrom/dimma"><strong>Source</strong><span>On GitHub under MPL-2.0. A fork of AMB-1 by Charles Vestal, built on fm1-base and felucca-bsp.</span></a>
+</nav>
+
+<h2>What it does</h2>
+<ul class="layers">
+  <li>The <b>chords</b> are a loop you choose: one of thirteen, or one to four chords you enter on the keys. The screen shows the chord playing and how far through it the loop is.</li>
+  <li>The <b>band</b> is a bass, a pad, a top and a lead. Each has three to five instruments of the same dark family: a sub, a pulsing bass, detuned saws, a plucked bass; a saw pad, a hollow one, strings, an organ, a choir; a shimmer, an arpeggio or bells; a saw, a bowed, a whistled or a brass lead. A mood picks a band, and you can swap any of them.</li>
+  <li>The <b>tempo</b> is in the bass and the top: a bass that pulses in time and an arpeggio of the chord, so a delay pedal can lock to it.</li>
+  <li>The <b>climb</b> takes the sound from calm to a peak and back, on the loop's boundaries. It gets brighter, higher and denser. REC starts one. Arc makes them come by themselves.</li>
+  <li>The <b>lead</b> is yours, on the white keys, in your scale. Press SEL and DIMMA plays alone: the lead plays phrases of its own and answers yours.</li>
+</ul>
+<p>Set the key with HOME and a key, the scale with ALGORITHM, and the mood with PRESETS. Each of the eight moods
+has its own band, scale and chords and remembers how you left it. None of them changes your key.</p>
+<p class="small">To go back to the official firmware, use "Back to the stock firmware" in the installer, or
+M-VAVE's own updater, M-UPGRADE, from <a href="https://www.m-vave.com/download">m-vave.com/download</a>.
+M-VAVE and FM-1 are trademarks of their owners. DIMMA is not affiliated with M-VAVE.</p>
+</main>
+</body>
+</html>
