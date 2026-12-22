@@ -63,6 +63,9 @@ build in Node; and the whole app in the simulator (`tests/scenarios/*.dim`: the 
 the lead, saving, an older project in the store), with audio and screenshots in
 `app/build/scenarios/`.
 
+`.github/workflows/check.yml` runs DIMMA's tests on every pull request, without the update path. That test needs the
+firmware package, so it runs in the release build.
+
 `app/build/host/dimma_host SCRIPT OUTDIR` runs one script. The commands are listed at the top of
 `base/host/plat_host.c`, and DIMMA's own checks and commands at the top of `app/host.c`.
 
