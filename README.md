@@ -1,14 +1,18 @@
 # DIMMA for the M-VAVE FM-1
 
+[![DIMMA](docs/img/social.jpg)](https://psjostrom.github.io/dimma/)
+
 DIMMA turns the M-VAVE FM-1 into dark ambient that plays by itself. It plays a loop of chords in your key, in time,
 and plays the loop a little differently on every pass. The sound can climb from a bare drone to a wide peak and fall
 away again. There are no drums. Press SEL and it plays alone: it fills the middle, and a lead voice plays phrases
 and answers yours. Without SEL, DIMMA stays low and dark at calm and leaves the middle free, for the keys or any
 other instrument.
 
-![The Play page: the four knobs, large](docs/img/screen-play.png) ![The Chords page: the loop Em C G D](docs/img/screen-chords.png) ![During a climb](docs/img/screen-climb.png)
+| Play | Chords | A climb | Bass | Pad |
+|---|---|---|---|---|
+| ![The Play page: the four knobs, large](docs/img/screen-play.png) | ![The Chords page: the loop Em A Bm](docs/img/screen-chords.png) | ![During a climb](docs/img/screen-climb.png) | ![The Bass page: Sound, Level, Pulse and Chorus](docs/img/screen-bass.png) | ![The Pad page: Sound, Level, Tone and Chorus](docs/img/screen-pad.png) |
 
-- **Try it in your browser** (no FM-1 needed): <https://psjostrom.github.io/dimma/emu/>
+- **Listen in your browser** (no FM-1 needed): <https://psjostrom.github.io/dimma/emu/>
 - **Install it** (Chrome or Edge, with the FM-1 plugged in): <https://psjostrom.github.io/dimma/install/>
 - **Read the manual**: <https://psjostrom.github.io/dimma/manual/> (source: [docs/MANUAL.md](docs/MANUAL.md))
 - **Download the firmware file**: [releases](https://github.com/psjostrom/dimma/releases)

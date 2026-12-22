@@ -41,6 +41,14 @@ LANDING = """<!doctype html>
 <title>DIMMA · Dark ambient that climbs and falls, for the FM-1</title>
 <meta name="description" content="DIMMA turns the M-VAVE FM-1 into dark ambient that plays by itself: a loop of chords in your key that plays a little differently on every pass, and a sound that climbs from a bare drone to a wide peak and falls away. No drums.">
 <meta name="theme-color" content="#060a10">
+<link rel="canonical" href="https://psjostrom.github.io/dimma/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://psjostrom.github.io/dimma/">
+<meta property="og:title" content="DIMMA: dark ambient that plays by itself, for the M-VAVE FM-1">
+<meta property="og:description" content="Listen in your browser, no synth needed. A loop of chords in your key that climbs from a bare drone to a wide peak and falls away.">
+<meta property="og:image" content="https://psjostrom.github.io/dimma/img/social.jpg">
+<meta property="og:image:alt" content="DIMMA: a climb drawn as a band of light in fog">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 /* the device's screen: mist at night, pale text, a cold accent and a warm one */
 :root { --bg: #060a10; --panel: #16202c; --line: #22303c; --dim: #8ea4b4; --text: #e2ecf2; --acc: #7cc4de;
